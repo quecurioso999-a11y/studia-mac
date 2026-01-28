@@ -3,7 +3,7 @@ name: Build Mac App
 on:
   push:
     branches: [ main ]
-  workflow_dispatch:  # Permite ejecutar manualmente
+  workflow_dispatch:
 
 jobs:
   build-mac:
@@ -17,15 +17,37 @@ jobs:
       with:
         python-version: '3.12'
     
-    - name: Install dependencies
+    - name: Install system dependencies
+      run: |
+        brew install portaudio ffmpeg
+    
+    - name: Install Python dependencies
       run: |
         python -m pip install --upgrade pip
         pip install pyinstaller
-        pip install customtkinter pillow requests
-        pip install edge-tts aiohttp
-        pip install anthropic openai
-        pip install beautifulsoup4 lxml
-        pip install numpy
+        
+        # UI
+        pip install customtkinter pillow
+        
+        # Network/API
+        pip install requests anthropic openai httpx aiohttp
+        
+        # Audio
+        pip install edge-tts pydub soundfile librosa
+        pip install numpy scipy
+        
+        # Browser automation
+        pip install selenium undetected-chromedriver webdriver-manager
+        
+        # Utils
+        pip install psutil pyperclip beautifulsoup4 lxml
+        
+        # ML/AI (versiones ligeras para Mac)
+        pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+        pip install scikit-learn
+        
+        # Video/Image
+        pip install opencv-python-headless imageio
     
     - name: Build with PyInstaller
       run: |
@@ -35,14 +57,23 @@ jobs:
           --add-data "shared:shared" \
           --hidden-import customtkinter \
           --hidden-import PIL \
+          --hidden-import PIL.Image \
           --hidden-import edge_tts \
+          --hidden-import anthropic \
+          --hidden-import openai \
+          --hidden-import selenium \
+          --hidden-import sklearn \
+          --hidden-import sklearn.ensemble \
+          --hidden-import cv2 \
           --collect-all customtkinter \
+          --collect-data sv_ttk \
+          --noconfirm \
           run_modern.py
     
     - name: Create DMG
       run: |
         mkdir -p dist/dmg
-        cp -r "dist/STUDIA.app" dist/dmg/
+        cp -r "dist/STUDIA.app" dist/dmg/ 2>/dev/null || cp -r "dist/STUDIA" dist/dmg/STUDIA.app
         hdiutil create -volname "STUDIA" -srcfolder dist/dmg -ov -format UDZO dist/STUDIA-Mac.dmg
     
     - name: Upload Mac App
@@ -50,14 +81,4 @@ jobs:
       with:
         name: STUDIA-Mac
         path: dist/STUDIA-Mac.dmg
-    
-    - name: Create Release
-      if: github.ref == 'refs/heads/main'
-      uses: softprops/action-gh-release@v1
-      with:
-        tag_name: v2.0-mac
-        name: STUDIA v2.0 - Mac
-        files: dist/STUDIA-Mac.dmg
-        draft: false
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        retention-days: 30
