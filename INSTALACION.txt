@@ -1,0 +1,235 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                        STUD.I.A ULTIMATE - GUÍA DE INSTALACIÓN                ║
+║                     Suite Total Unificada de Inteligencia Artificial          ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+================================================================================
+                              REQUISITOS MÍNIMOS
+================================================================================
+
+• Windows 10 o superior (64 bits)
+• Python 3.9 o superior
+• 4 GB de RAM mínimo
+• Conexión a internet
+
+================================================================================
+                         PASO 1: INSTALAR PYTHON
+================================================================================
+
+Si NO tienes Python instalado:
+
+1. Ve a: https://www.python.org/downloads/
+2. Descarga Python 3.11 o 3.12 (recomendado)
+3. Ejecuta el instalador
+4. ⚠️ MUY IMPORTANTE: Marca la casilla "Add Python to PATH"
+5. Clic en "Install Now"
+6. Reinicia el ordenador después de instalar
+
+Para verificar que Python está instalado:
+- Abre CMD (tecla Windows + R, escribe "cmd", Enter)
+- Escribe: python --version
+- Debe mostrar algo como: Python 3.11.x
+
+⚠️ SI TE SALE "No se encontró Python" o se abre la Microsoft Store:
+   1. Ve a Configuración de Windows
+   2. Aplicaciones → Configuración avanzada de aplicaciones
+   3. Alias de ejecución de aplicaciones
+   4. DESACTIVA "python.exe" y "python3.exe"
+   5. Intenta de nuevo
+
+================================================================================
+                       PASO 2: INSTALAR STUD.I.A
+================================================================================
+
+1. Descomprime el archivo ZIP en una carpeta de tu elección
+   Ejemplo: C:\STUDIA\
+
+2. Asegúrate de que la estructura sea:
+   
+   C:\STUDIA\studia_ultimate\
+   ├── INICIAR.bat
+   ├── INSTALAR_DEPENDENCIAS.bat
+   ├── INSTALACION.txt  (este archivo)
+   ├── run.py
+   ├── launcher.py
+   ├── modules\
+   │   ├── guiones.py
+   │   ├── prompts.py
+   │   ├── imagenes.py
+   │   ├── video_automation.py
+   │   └── ...
+   └── shared\
+       ├── config.py
+       ├── theme.py
+       └── data.py
+
+3. Doble clic en: INSTALAR_DEPENDENCIAS.bat
+   - Espera a que termine (1-2 minutos)
+   - Verás "COMPLETADO" cuando termine
+
+4. Doble clic en: INICIAR.bat
+   - Se abrirá la ventana principal de STUD.I.A
+
+================================================================================
+                    PASO 3: CONFIGURAR API KEYS
+================================================================================
+
+La primera vez que abras STUD.I.A, ve a ⚙️ Ajustes y configura tus API Keys:
+
+┌─────────────────┬─────────────────────────────────────────────────────────────┐
+│ Servicio        │ Dónde obtenerla                                             │
+├─────────────────┼─────────────────────────────────────────────────────────────┤
+│ Claude          │ https://console.anthropic.com/                              │
+│ (Anthropic)     │ → API Keys → Create Key                                     │
+├─────────────────┼─────────────────────────────────────────────────────────────┤
+│ DeepSeek        │ https://platform.deepseek.com/                              │
+│ (alternativa)   │ → API Keys → Create new API key                             │
+├─────────────────┼─────────────────────────────────────────────────────────────┤
+│ Replicate       │ https://replicate.com/account/api-tokens                    │
+│ (imágenes)      │ → Create token                                              │
+├─────────────────┼─────────────────────────────────────────────────────────────┤
+│ ElevenLabs      │ https://elevenlabs.io/                                      │
+│ (audio premium) │ → Profile → API Key                                         │
+└─────────────────┴─────────────────────────────────────────────────────────────┘
+
+Mínimo necesitas: Claude O DeepSeek para generar guiones y prompts.
+
+================================================================================
+              PASO 4: CHROME PORTABLE (Para Video Automation)
+================================================================================
+
+⚠️ SOLO NECESARIO si vas a usar el módulo "Video Auto" con VEO 3.1
+
+El módulo de Video Automation usa Selenium para controlar Chrome.
+Para evitar conflictos con tu Chrome personal, usamos Chrome Portable.
+
+OPCIÓN A: Descarga Automática (Recomendado)
+-------------------------------------------
+1. Ve a: https://googlechromelabs.github.io/chrome-for-testing/
+2. Busca la versión "Stable" para Windows 64-bit
+3. Descarga "chrome" (NO chromedriver todavía)
+4. Descomprime en: studia_ultimate\chrome\
+5. Descarga también "chromedriver" de la MISMA versión
+6. Pon chromedriver.exe en la MISMA carpeta que chrome.exe
+
+Estructura final:
+   studia_ultimate\
+   └── chrome\
+       ├── chrome.exe
+       ├── chromedriver.exe
+       └── ... (otros archivos de Chrome)
+
+OPCIÓN B: Manual
+----------------
+1. Descarga Chrome Portable de: https://portableapps.com/apps/internet/google_chrome_portable
+2. Instálalo en studia_ultimate\chrome\
+3. Descarga ChromeDriver de: https://chromedriver.chromium.org/downloads
+   (debe coincidir con tu versión de Chrome)
+4. Pon chromedriver.exe junto a chrome.exe
+
+CONFIGURAR EN STUD.I.A:
+-----------------------
+1. Abre STUD.I.A
+2. Ve a "Video Auto"
+3. En "Chrome Path", selecciona la ruta a chrome.exe
+4. El programa detectará automáticamente chromedriver.exe
+
+================================================================================
+                         SOLUCIÓN DE PROBLEMAS
+================================================================================
+
+ERROR: "No se encontró Python"
+------------------------------
+→ Instala Python desde python.org
+→ Asegúrate de marcar "Add Python to PATH"
+→ Desactiva los alias de Windows (ver Paso 1)
+→ Reinicia el ordenador
+
+ERROR: "ModuleNotFoundError: No module named 'xxx'"
+---------------------------------------------------
+→ Ejecuta INSTALAR_DEPENDENCIAS.bat otra vez
+→ O abre CMD y ejecuta:
+   pip install pillow requests anthropic edge-tts selenium webdriver-manager pyperclip undetected-chromedriver
+
+ERROR: "La ventana no aparece"
+------------------------------
+→ Revisa la barra de tareas, puede estar minimizada
+→ Intenta ejecutar desde CMD:
+   cd C:\STUDIA\studia_ultimate
+   python run.py
+
+ERROR: "Error cargando módulo Guiones/Prompts/etc"
+--------------------------------------------------
+→ Asegúrate de haber descomprimido TODOS los archivos
+→ Las carpetas "modules" y "shared" son obligatorias
+→ Ejecuta INSTALAR_DEPENDENCIAS.bat
+
+ERROR: "Chrome no se abre" (Video Automation)
+---------------------------------------------
+→ Verifica que chrome.exe y chromedriver.exe estén en studia_ultimate\chrome\
+→ Verifica que sean de la MISMA versión
+→ Asegúrate de seleccionar la ruta correcta en la app
+
+ERROR: "API key inválida"
+-------------------------
+→ Verifica que copiaste la key completa
+→ Algunas keys empiezan con "sk-" (Claude) o son alfanuméricas
+→ No incluyas espacios al principio o final
+
+================================================================================
+                           ARCHIVOS DE DATOS
+================================================================================
+
+Tus configuraciones y datos se guardan automáticamente en:
+
+• Configuración (API keys): C:\Users\TU_USUARIO\studia_ultimate_config.json
+• Datos (guiones, stats):   C:\Users\TU_USUARIO\studia_ultimate_data.json
+
+Estos archivos se crean automáticamente la primera vez.
+Puedes hacer backup de estos archivos para no perder tu configuración.
+
+================================================================================
+                              MÓDULOS INCLUIDOS
+================================================================================
+
+📝 GUIONES (6,200+ líneas)
+   → Sistema de bloques v3.0
+   → 10 tipos de hooks
+   → 9 estructuras narrativas
+   → Detección y corrección de frases IA
+
+🎬 PROMPTS (4,000+ líneas)
+   → 12 POVs cinematográficos
+   → 10 tipos de iluminación
+   → 8 estilos de estudio anime
+   → Generación de JSON por escenas
+
+🎥 VIDEO AUTO
+   → Automatización con VEO 3.1 / Google Flow
+   → Audio con Edge TTS (GRATIS)
+   → Control de Chrome via Selenium
+
+🖼️ IMÁGENES
+   → NanoBanana Pro 2K/4K
+   → Flux Schnell/Dev
+   → Estimación de costes
+
+🗜️ COMPRESOR
+   → Comprime a 500KB, 1MB, 2MB
+   → Multi-formato (JPG/PNG/WebP)
+
+📅 TRACKER
+   → Calendario de publicaciones
+   → Cronómetro por tarea
+   → Gestión multi-canal
+
+================================================================================
+                                 SOPORTE
+================================================================================
+
+¿Problemas? Contacta con soporte.
+
+================================================================================
+                           STUD.I.A © 2025
+        Suite Total Unificada de Inteligencia Artificial
+================================================================================

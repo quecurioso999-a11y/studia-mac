@@ -1,0 +1,67 @@
+# ═══════════════════════════════════════════════════════════════
+# STUD.I.A ULTIMATE - .gitignore
+# ═══════════════════════════════════════════════════════════════
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+*.egg-info/
+.eggs/
+
+# Compilaciones
+build/
+dist/
+*.spec
+
+# Distribución (ZIPs para clientes)
+DISTRIBUCION/
+
+# Archivos generados por usuarios
+logs/
+outputs/
+audio_output/
+temp_frames/
+proyectos/
+
+# Node.js (tutoriales)
+node_modules/
+tutoriales/studia-tutorials/node_modules/
+
+# IDEs y editores
+.claude/
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Archivos de prueba
+test_*.wav
+test_*.mp3
+test_*.mp4
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+nul
+
+# Archivos temporales
+*.tmp
+*.temp
+*.bak
+
+# Chrome portable (muy pesado, el cliente lo descarga)
+chrome/
+
+# Archivos sensibles (por si acaso)
+*_config.json
+*_data.json
+*.env
+.env.*
