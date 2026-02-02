@@ -11,6 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: macos-latest
+    timeout-minutes: 60
 
     steps:
     - name: Checkout
@@ -21,35 +22,87 @@ jobs:
       with:
         python-version: '3.12'
 
-    - name: Install dependencies
+    - name: Install system dependencies
       run: |
-        pip install --upgrade pip
-        pip install pyinstaller customtkinter pillow requests anthropic edge-tts pyperclip httpx psutil
+        brew install ffmpeg portaudio
+
+    - name: Install Python dependencies
+      run: |
+        pip install --upgrade pip setuptools wheel
+        pip install pyinstaller
+
+        # UI
+        pip install customtkinter pillow
+
+        # Network/API
+        pip install requests anthropic httpx aiohttp
+
+        # Audio
+        pip install edge-tts pydub soundfile
+        pip install numpy scipy
+
+        # Utils
+        pip install psutil pyperclip beautifulsoup4
+
+        # PyTorch para Mac (MPS - Apple Silicon)
+        pip install torch torchvision torchaudio
+
+        # ML/AI
+        pip install transformers diffusers accelerate
+        pip install scikit-learn
+
+        # Video/Image
+        pip install opencv-python-headless imageio
+
+    - name: Verify imports
+      run: |
+        python -c "import customtkinter; print('customtkinter OK')"
+        python -c "import torch; print(f'PyTorch {torch.__version__} OK')"
+        python -c "import PIL; print('PIL OK')"
+        python -c "import anthropic; print('anthropic OK')"
+        echo "All imports OK"
 
     - name: Build App
       run: |
-        pyinstaller --noconfirm --onedir --windowed \
+        python -m PyInstaller --noconfirm --onedir --windowed \
           --name "STUDIA" \
           --add-data "modules:modules" \
           --add-data "shared:shared" \
-          --hidden-import customtkinter \
-          --hidden-import PIL \
-          --hidden-import PIL.Image \
-          --hidden-import requests \
-          --hidden-import anthropic \
-          --hidden-import edge_tts \
+          --hidden-import=customtkinter \
+          --hidden-import=PIL \
+          --hidden-import=PIL._tkinter_finder \
+          --hidden-import=PIL.Image \
+          --hidden-import=PIL.ImageTk \
+          --hidden-import=requests \
+          --hidden-import=anthropic \
+          --hidden-import=edge_tts \
+          --hidden-import=pyperclip \
+          --hidden-import=torch \
+          --hidden-import=torchvision \
+          --hidden-import=torchaudio \
+          --hidden-import=transformers \
+          --hidden-import=diffusers \
+          --hidden-import=sklearn \
+          --hidden-import=cv2 \
+          --hidden-import=tkinter \
+          --hidden-import=tkinter.ttk \
+          --hidden-import=tkinter.filedialog \
+          --hidden-import=tkinter.messagebox \
           --collect-all customtkinter \
+          --collect-all PIL \
           run_modern.py
 
     - name: Package
       run: |
         cd dist
         ls -la
-        zip -r STUDIA_Mac.zip STUDIA || zip -r STUDIA_Mac.zip STUDIA.app
+        du -sh STUDIA* || true
+        zip -r STUDIA_Mac_Full.zip STUDIA || zip -r STUDIA_Mac_Full.zip STUDIA.app
         ls -lh *.zip
 
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: STUDIA-Mac
-        path: dist/STUDIA_Mac.zip
+        name: STUDIA-Mac-Full
+        path: dist/STUDIA_Mac_Full.zip
+        retention-days: 90
