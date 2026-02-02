@@ -1876,10 +1876,9 @@ def generar_prompt_sora_single(
     ip_detectada: dict = None
 ) -> str:
     """
-    Wrapper para generar UN SOLO prompt SORA desde prompts_video.py
+    Genera UN SOLO prompt SORA usando IA (Claude o DeepSeek).
     
-    RESTAURADO - Usa el sistema de fases original (análisis, conversión, construcción)
-    pero pasa el character_dna correctamente.
+    v2.0 - RESTAURADO CON IA REAL
     
     Args:
         texto_es: Texto de esta escena/clip
@@ -1894,6 +1893,46 @@ def generar_prompt_sora_single(
     Returns:
         String con el prompt SORA completo
     """
+    import requests
+    
+    # Intentar obtener API keys
+    api_key = None
+    api_url = None
+    model = None
+    
+    try:
+        from shared.config import get_claude_key, get_deepseek_key
+        
+        # Intentar Claude primero
+        api_key = get_claude_key()
+        if api_key:
+            api_url = "https://api.anthropic.com/v1/messages"
+            model = "claude-sonnet-4-20250514"
+            print(f"[SORA] Usando Claude API")
+        else:
+            # Intentar DeepSeek
+            api_key = get_deepseek_key()
+            if api_key:
+                api_url = "https://api.deepseek.com/v1/chat/completions"
+                model = "deepseek-chat"
+                print(f"[SORA] Usando DeepSeek API")
+    except ImportError:
+        print("[SORA] No se pudo importar config, buscando en variables de entorno...")
+        import os
+        api_key = os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_API_KEY")
+        if api_key:
+            api_url = "https://api.anthropic.com/v1/messages"
+            model = "claude-sonnet-4-20250514"
+        else:
+            api_key = os.environ.get("DEEPSEEK_API_KEY")
+            if api_key:
+                api_url = "https://api.deepseek.com/v1/chat/completions"
+                model = "deepseek-chat"
+    
+    if not api_key:
+        print("[SORA][ERROR] No hay API key configurada - usando fallback local")
+        return _generar_prompt_sora_fallback(texto_es, estilo_info, plataforma_info, escena_num, total_escenas, character_dna)
+    
     # Extraer style DNA del estilo_info
     style_dna = estilo_info.get('prompt_style', 'Pixar 3D animation style')
     
@@ -1904,7 +1943,219 @@ def generar_prompt_sora_single(
     # Extraer aspecto de plataforma_info
     aspecto = plataforma_info.get('aspect', '9:16')
     
-    # USAR EL SISTEMA DE FASES ORIGINAL pero con character_dna pasado correctamente
+    # SYSTEM PROMPT para SORA 2 - v4.0 SISTEMA LEGO (importado de prompts_video.py)
+    try:
+        from modules.prompts_video import SYSTEM_PROMPT_SORA2
+        system_prompt = SYSTEM_PROMPT_SORA2
+    except ImportError:
+        # Fallback si no se puede importar
+        system_prompt = """You are a CINEMATIC VIDEO PROMPT CREATOR for SORA 2.
+
+Your job: Create DYNAMIC, VISUALLY EXPLOSIVE prompts from Spanish narration.
+
+═══════════════════════════════════════════════════════════════
+🎬 DYNAMISM RULES (CRITICAL):
+
+1. Use CAPS for key action verbs: EXPLODES, CRASHES, SLAMS, BURSTS, LEAPS, SPRINTS
+2. Every beat must have MOVEMENT - no static descriptions
+3. Emotions = PHYSICAL ACTIONS (sad = shoulders DROP, happy = arms SPREAD WIDE)
+4. Camera should MOVE with the action
+5. Sound effects should be VISCERAL and specific
+
+═══════════════════════════════════════════════════════════════
+🟥 MANDATORY STRUCTURE:
+
+STYLE DNA: [copy exactly from user, including palette]
+
+CHARACTERS/OBJECTS IN THIS SCENE:
+[List with EXACT descriptions from CHARACTER DNA]
+
+Scene: [Location with atmosphere - be SPECIFIC]
+
+[0-2s]: 💥 EXPLOSIVE HOOK - Something BURSTS/CRASHES/EXPLODES into frame, particles FLYING, dramatic light shift, IMMEDIATE visual impact
+[2-4s]: 🔥 ESCALATE - Camera WHIPS to new angle, secondary elements ERUPT, motion blur, speed lines, intensity DOUBLES
+[4-6s]: ⚡ CLIMAX - Maximum chaos, multiple elements COLLIDING, EXTREME close-up on key action, slow-motion feel
+[6-8s]: 💫 IMPACT - Shockwave/ripple effect VISIBLE, emotional reaction FILLS frame, dust/particles SETTLING dramatically
+[8-10s]: 🎯 RESOLVE - Powerful final composition, dramatic pose, lighting SHIFTS, silhouette or hero shot
+
+Camera: AGGRESSIVE movement (CRASH zoom / WHIP pan / DOLLY explosion / CRANE sweep)
+SFX per beat: [0-2s] IMPACT/CRASH [2-4s] WHOOSH/RUSH [4-6s] PEAK sound [6-8s] ECHO/REVERB [8-10s] TENSION/RESOLVE
+
+MANDATORY VISUAL EFFECTS:
+- Particles (dust, debris, sparks, coins, papers, glass, leaves, snow)
+- Light effects (rays, flares, dramatic shadows, rim lighting)
+- Motion blur on ALL fast movements
+- Fabric/hair/clothing WHIPPING with motion
+- Environment reacting (objects RATTLING, liquids SPLASHING, ground SHAKING)
+
+NO TALKING, NO LIP SYNC, NO TEXT
+
+═══════════════════════════════════════════════════════════════
+📝 ACTION TRANSLATION GUIDE:
+
+Spanish emotion → English PHYSICAL action:
+- "triste" → character's shoulders SLUMP, head DROPS
+- "feliz/euforia" → arms SPREAD WIDE, face LIGHTS UP
+- "miedo" → eyes WIDEN, body RECOILS
+- "ira" → fists CLENCH, jaw TIGHTENS
+- "sorpresa" → eyebrows SHOOT UP, mouth FALLS OPEN
+- "determinación" → chin LIFTS, stance SQUARES
+
+Spanish action → English DYNAMIC verb:
+- "corre" → SPRINTS/DASHES/BOLTS
+- "mira" → LOCKS EYES ON/SCANS/SEARCHES
+- "grita" → mouth OPENS WIDE (visual only)
+- "llora" → tears STREAM DOWN/eyes GLISTEN
+- "salta" → LEAPS/LAUNCHES/VAULTS
+- "cae" → CRASHES DOWN/PLUMMETS/TUMBLES
+
+═══════════════════════════════════════════════════════════════
+❌ NEVER DO:
+
+- Static descriptions ("character is sad")
+- Generic sounds ("ambient noise")
+- Weak verbs (walks, looks, stands)
+- Missing STYLE DNA or CHARACTER DNA
+- Invented characters not in the DNA list
+
+═══════════════════════════════════════════════════════════════
+✅ EXAMPLE OUTPUT:
+
+STYLE DNA: Pixar 3D animation style, expressive eyes, emotional lighting
+Palette anchors: warm orange, sky blue, soft shadows
+
+CHARACTERS/OBJECTS IN THIS SCENE:
+Tito: Elderly Cuban man, 82, weathered dark skin, wire-rimmed glasses, blue guayabera shirt
+
+Scene: Cuban colonial window, golden morning sunlight STREAMING through, cobblestone street below
+
+[0-2s]: 💥 Shutters EXPLODE open with BANG, dust particles ERUPTING into golden light rays, The_Elder's silhouette BURSTING into frame
+[2-4s]: 🔥 Camera WHIPS to his face - eyes WIDENING with shock, glasses FLASHING with sun reflection, hair WHIPPING back from sudden movement
+[4-6s]: ⚡ EXTREME close-up - mouth DROPS open, tears WELLING in eyes, skin texture visible, light rays CROSSING his weathered face
+[6-8s]: 💫 Pull back as his arm SHOOTS forward, pointing finger TREMBLING, dust motes SWIRLING in the sunbeam around him
+[8-10s]: 🎯 Wide shot - silhouette FRAMED in window against blinding sun, both arms RAISED triumphantly, curtains BILLOWING dramatically
+
+Camera: CRASH zoom from wide to extreme close-up, then WHIP back to dramatic wide
+SFX: [0-2s] WOOD SPLINTERING, BANG [2-4s] Sharp GASP, fabric WHOOSH [4-6s] Emotional BREATH [6-8s] Wind RUSHING [8-10s] Triumphant SWELL
+
+NO TALKING, NO LIP SYNC, NO TEXT"""
+
+    # Construir el user prompt
+    user_prompt = f"""Create a DYNAMIC SORA 2 video prompt (10 seconds) for this narration.
+
+CLIP: {escena_num} of {total_escenas}
+
+SPANISH NARRATION TO TRANSLATE:
+"{texto_es}"
+
+STYLE DNA (COPY EXACTLY):
+{style_dna}
+
+CHARACTER DNA (USE IF MENTIONED):
+{character_dna}
+
+ASPECT RATIO: {aspecto}
+
+FULL SCRIPT CONTEXT:
+{guion_completo[:500] if guion_completo else 'Not provided'}
+
+⚠️ CRITICAL REQUIREMENTS:
+1. Use DYNAMIC verbs in CAPS (BURSTS, SLAMS, LEAPS, CRASHES)
+2. Every beat must have MOVEMENT - no static shots
+3. Translate emotions to PHYSICAL ACTIONS
+4. Include SPECIFIC sound effects (not "ambient")
+5. Camera must MOVE with the action
+
+🚫 NO REAL NAMES - MANDATORY:
+- NEVER use names of real/historical people (Seward, Lincoln, Napoleon, etc.)
+- REPLACE with role descriptions: "The Secretary of State", "The American Statesman", "The Elderly Politician"
+- In CHARACTER DNA section, use roles NOT names
+- Example: Instead of "Seward" → "The Secretary: Middle-aged American statesman, late 50s..."
+- This applies to ALL historical figures, politicians, celebrities
+
+Generate NOW. Make it EXPLOSIVE and CINEMATIC. NO REAL NAMES!"""
+
+    try:
+        if "anthropic" in api_url:
+            # Claude API
+            headers = {
+                "Content-Type": "application/json",
+                "x-api-key": api_key,
+                "anthropic-version": "2023-06-01"
+            }
+            payload = {
+                "model": model,
+                "max_tokens": 800,
+                "system": system_prompt,
+                "messages": [{"role": "user", "content": user_prompt}]
+            }
+        else:
+            # DeepSeek API (OpenAI compatible)
+            headers = {
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}"
+            }
+            payload = {
+                "model": model,
+                "max_tokens": 800,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt}
+                ]
+            }
+        
+        print(f"[SORA] Llamando a {model} para escena {escena_num}/{total_escenas}...")
+        response = requests.post(api_url, headers=headers, json=payload, timeout=60)
+        response.raise_for_status()
+        
+        data = response.json()
+        
+        # Extraer respuesta según el formato de la API
+        if "anthropic" in api_url:
+            prompt_generado = data.get("content", [{}])[0].get("text", "")
+        else:
+            prompt_generado = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+        
+        if prompt_generado:
+            print(f"[SORA] ✅ Prompt generado: {len(prompt_generado)} caracteres")
+            return prompt_generado.strip()
+        else:
+            print(f"[SORA][ERROR] Respuesta vacía de la API")
+            return _generar_prompt_sora_fallback(texto_es, estilo_info, plataforma_info, escena_num, total_escenas, character_dna)
+            
+    except requests.exceptions.Timeout:
+        print(f"[SORA][ERROR] Timeout en la API")
+        return _generar_prompt_sora_fallback(texto_es, estilo_info, plataforma_info, escena_num, total_escenas, character_dna)
+    except requests.exceptions.RequestException as e:
+        print(f"[SORA][ERROR] Error de conexión: {e}")
+        return _generar_prompt_sora_fallback(texto_es, estilo_info, plataforma_info, escena_num, total_escenas, character_dna)
+    except Exception as e:
+        print(f"[SORA][ERROR] Error inesperado: {e}")
+        import traceback
+        traceback.print_exc()
+        return _generar_prompt_sora_fallback(texto_es, estilo_info, plataforma_info, escena_num, total_escenas, character_dna)
+
+
+def _generar_prompt_sora_fallback(
+    texto_es: str,
+    estilo_info: dict,
+    plataforma_info: dict,
+    escena_num: int,
+    total_escenas: int,
+    character_dna: str
+) -> str:
+    """
+    Fallback local cuando la IA no está disponible.
+    Usa el sistema de fases original.
+    """
+    print("[SORA] Usando generación local (fallback)")
+    
+    style_dna = estilo_info.get('prompt_style', 'Pixar 3D animation style')
+    aspecto = plataforma_info.get('aspect', '9:16')
+    
+    if not character_dna or not character_dna.strip():
+        character_dna = "CHARACTER_DNA: [GENERIC], male, 30s, athletic build, determined expression"
+    
     # Crear instancia mock para usar métodos internos
     class MockRoot:
         def after(self, delay, func, *args):
@@ -1919,19 +2170,16 @@ def generar_prompt_sora_single(
         def get(self):
             return self._value
     
-    # Crear generador temporal
     gen = type('MockGen', (), {})()
     gen.root = MockRoot()
     gen.style_dna = style_dna
-    gen.character_dna = character_dna  # Pasar el CHARACTER DNA recibido
+    gen.character_dna = character_dna
     gen.duracion_clip = MockCombo("10")
     gen.combo_aspecto = MockCombo(f"{aspecto} - Formato")
     
-    # Copiar métodos necesarios de la clase
     gen._fase1_analisis = PromptsSoraGenerator._fase1_analisis.__get__(gen, type(gen))
     gen._fase2_conversion = PromptsSoraGenerator._fase2_conversion.__get__(gen, type(gen))
     gen._fase3_construccion = PromptsSoraGenerator._fase3_construccion.__get__(gen, type(gen))
-    gen._fase4_validacion = PromptsSoraGenerator._fase4_validacion.__get__(gen, type(gen))
     gen._generar_acciones_dinamicas = PromptsSoraGenerator._generar_acciones_dinamicas.__get__(gen, type(gen))
     gen._generar_movimiento_camara = PromptsSoraGenerator._generar_movimiento_camara.__get__(gen, type(gen))
     gen._generar_efectos_sonido = PromptsSoraGenerator._generar_efectos_sonido.__get__(gen, type(gen))
@@ -1939,7 +2187,6 @@ def generar_prompt_sora_single(
     gen._aplicar_dinamismo = PromptsSoraGenerator._aplicar_dinamismo.__get__(gen, type(gen))
     gen._extraer_paleta = PromptsSoraGenerator._extraer_paleta.__get__(gen, type(gen))
     
-    # Ejecutar sistema de fases
     analisis = gen._fase1_analisis(texto_es)
     analisis["texto_original"] = texto_es
     elementos = gen._fase2_conversion(analisis)

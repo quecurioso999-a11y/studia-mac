@@ -489,6 +489,97 @@ IP_DETECTION = {
     "fortnite": {"nombre": "Fortnite", "keywords": ["fortnite", "battle royale", "victory royale", "tilted", "loot", "emote", "skin"], "estilo": "fortnite", "categoria": "juegos", "iluminacion": "accion"}
 }
 
+# ============================================================================
+# CONTEXTO DETALLADO DE UNIVERSOS/IPs - Para análisis con IA
+# ============================================================================
+
+IP_UNIVERSE_CONTEXT = {
+    "naruto": """UNIVERSO: Naruto (Masashi Kishimoto)
+CONTEXTO: Mundo ninja con aldeas ocultas, chakra como energía vital, jutsus (técnicas ninja).
+
+PERSONAJES PRINCIPALES Y SUS CARACTERÍSTICAS VISUALES:
+- Naruto Uzumaki: Cabello rubio puntiagudo, ojos azules, marcas de bigotes en mejillas (3 líneas a cada lado), jinchuriki del Kyubi (Zorro de Nueve Colas). Hijo de Minato Namikaze (4º Hokage, cabello rubio) y Kushina Uzumaki (cabello rojo largo). Suele vestir naranja.
+- Sasuke Uchiha: Cabello negro azulado, ojos negros (Sharingan cuando se activa - rojo con tomoes), piel pálida, expresión seria. Clan Uchiha.
+- Sakura Haruno: Cabello rosa, ojos verdes, frente amplia. Ninja médico.
+- Kakashi Hatake: Cabello gris/plateado puntiagudo, máscara cubriendo boca y nariz, banda ninja cubriendo ojo izquierdo (Sharingan oculto).
+- Iruka Umino: Cabello marrón en cola de caballo, cicatriz horizontal en nariz, expresión amable.
+- Hokage: Líder de Konoha, usa sombrero triangular rojo/blanco con kanji de "fuego".
+
+LUGARES CARACTERÍSTICOS:
+- Konoha (Aldea Oculta de la Hoja): Arquitectura japonesa tradicional, montaña con rostros de Hokages tallados, bosques densos.
+- Academia Ninja: Edificio escolar japonés, patio con columpios.
+- Campo de entrenamiento: Bosques con postes de madera para práctica.
+
+ESTILO VISUAL: Anime japonés, líneas definidas, ojos expresivos grandes.""",
+
+    "dragon_ball": """UNIVERSO: Dragon Ball (Akira Toriyama)
+CONTEXTO: Mundo de artes marciales, transformaciones de poder, esferas del dragón que conceden deseos.
+
+PERSONAJES PRINCIPALES Y SUS CARACTERÍSTICAS VISUALES:
+- Goku: Cabello negro puntiagudo (dorado en Super Saiyan), gi naranja con kanji, cola de mono (de niño), expresión inocente/determinada. Saiyan criado en la Tierra.
+- Vegeta: Cabello negro en punta hacia arriba (forma de flama), ceño fruncido permanente, armadura Saiyan azul, estatura baja pero musculoso. Príncipe Saiyan, orgulloso.
+- Bulma: Cabello azul/turquesa, científica genio, ropa moderna.
+- Piccolo: Piel verde, antenas en la cabeza, orejas puntiagudas, capa blanca con turbante, expresión seria. Namekiano.
+- Gohan: Hijo de Goku, cabello negro, mezcla de rasgos de Goku y humano.
+- Krilin: Calvo, sin nariz visible, 6 puntos en la frente (marcas de monje), baja estatura.
+
+TRANSFORMACIONES:
+- Super Saiyan: Cabello dorado erizado, aura dorada, ojos verdes/azules.
+- Super Saiyan Blue: Cabello y aura azul brillante.
+
+ESTILO VISUAL: Líneas gruesas, músculos definidos, efectos de ki/energía brillantes.""",
+
+    "one_piece": """UNIVERSO: One Piece (Eiichiro Oda)
+CONTEXTO: Era de los piratas, búsqueda del tesoro One Piece, frutas del diablo que dan poderes.
+
+PERSONAJES PRINCIPALES Y SUS CARACTERÍSTICAS VISUALES:
+- Monkey D. Luffy: Sombrero de paja (marca distintiva), cabello negro desordenado, cicatriz bajo ojo izquierdo, chaleco rojo abierto, pantalones cortos azules. Cuerpo de goma por Fruta Gomu Gomu.
+- Roronoa Zoro: Cabello verde corto, 3 espadas (una en boca al pelear), cicatriz en ojo izquierdo (cerrado), haramaki verde.
+- Nami: Cabello naranja largo, tatuaje de mandarina/molino en hombro, navegante.
+- Sanji: Cabello rubio cubriendo ojo izquierdo, cejas rizadas, traje negro, cigarrillo, cocinero.
+- Chopper: Reno pequeño con nariz azul, sombrero rosa con X, puede transformarse.
+- Robin: Cabello negro largo, expresión serena, puede crear brazos/cuerpos múltiples.
+
+ELEMENTOS VISUALES:
+- Jolly Roger: Bandera pirata con calavera y huesos.
+- Grand Line: Mar peligroso con islas extrañas.
+- Barcos piratas: Thousand Sunny (cabeza de león/sol).
+
+ESTILO VISUAL: Proporciones exageradas, expresiones muy dramáticas, efectos de poderes coloridos.""",
+
+    "pokemon": """UNIVERSO: Pokémon (Nintendo/Game Freak)
+CONTEXTO: Mundo donde humanos conviven con criaturas llamadas Pokémon, entrenadores los capturan y entrenan.
+
+PERSONAJES Y POKÉMON PRINCIPALES:
+- Ash/Satoshi: Gorra roja/blanca, cabello negro puntiagudo, marcas en mejillas, chaqueta azul, guantes sin dedos. Eterno niño de 10 años.
+- Pikachu: Ratón amarillo eléctrico, mejillas rojas (bolsas eléctricas), orejas puntiagudas con puntas negras, cola en forma de rayo.
+- Misty/Kasumi: Cabello naranja en cola lateral, ropa deportiva.
+- Brock/Takeshi: Ojos siempre cerrados (rasgados), piel morena, pelo puntiagudo marrón.
+
+ELEMENTOS VISUALES:
+- Pokébolas: Esferas rojo/blanco para capturar Pokémon.
+- Centros Pokémon: Edificios con techo rojo, logo de Pokébola.
+- Gimnasios: Edificios especializados por tipo de Pokémon.
+
+ESTILO VISUAL: Colores brillantes y saturados, diseños simples y redondeados, expresiones amigables.""",
+
+    "minecraft": """UNIVERSO: Minecraft (Mojang)
+CONTEXTO: Mundo de bloques cúbicos, supervivencia, construcción, criaturas hostiles de noche.
+
+ELEMENTOS VISUALES:
+- Steve: Personaje humano pixelado, piel morena, camisa azul claro, pantalones azules.
+- Creeper: Criatura verde pixelada, cara triste (frown), explota.
+- Enderman: Alto, negro, ojos morados brillantes, teleportación.
+- Bloques: Todo es cúbico - tierra marrón, piedra gris, madera, hierba verde.
+
+ESTILO VISUAL: Todo en bloques/voxels, texturas pixeladas 16x16, sin curvas.""",
+
+    "fortnite": """UNIVERSO: Fortnite (Epic Games)
+CONTEXTO: Battle Royale, 100 jugadores, construcción rápida, skins coloridos.
+
+ESTILO VISUAL: Cel-shaded 3D, colores vibrantes saturados, personajes estilizados con proporciones cartoon, efectos brillantes."""
+}
+
 SYSTEM_PROMPT_ANALISIS = """Eres un experto analizador de guiones para generacion de contenido visual con IA (VEO 3, Sora, etc).
 Tu objetivo es crear un CHARACTER BIBLE detallado que garantice CONSISTENCIA VISUAL entre escenas.
 
@@ -694,6 +785,7 @@ class STUDIAApp:
         # Variables VEO 3.1
         self.character_dna_var = tk.StringVar(value="")
         self.style_dna_var = tk.StringVar(value="")
+        self.universo_var = tk.StringVar(value="")  # Universo/franquicia de los personajes
         self.sin_dialogo = tk.BooleanVar(value=True)
         self.sin_musica = tk.BooleanVar(value=True)
         self.permitir_nombres_reales = tk.BooleanVar(value=False)
@@ -942,6 +1034,19 @@ class STUDIAApp:
         self.entry_character_dna = ctk.CTkEntry(dna_frame, textvariable=self.character_dna_var, font=FONTS["mono_small"], fg_color="#0a2a1a", text_color=COLORS["success"], border_color=COLORS["success"], height=35)
         self.entry_character_dna.pack(fill="x", pady=2)
         ctk.CTkLabel(dna_frame, text="Ej: Maria, young Hispanic woman, 17yo, long black hair, brown eyes, hospital scrubs", font=("Segoe UI", 10), text_color=COLORS["text_muted"]).pack(anchor="w")
+        
+        # Universo/Franquicia de los personajes
+        universo_frame = ctk.CTkFrame(content4, fg_color="transparent")
+        universo_frame.pack(fill="x", pady=10)
+        ctk.CTkLabel(universo_frame, text="UNIVERSO/FRANQUICIA:", font=FONTS["small_bold"], text_color=COLORS["warning"]).pack(anchor="w")
+        universo_row = ctk.CTkFrame(universo_frame, fg_color="transparent")
+        universo_row.pack(fill="x", pady=2)
+        self.entry_universo = ctk.CTkEntry(universo_row, textvariable=self.universo_var, font=FONTS["mono_small"], fg_color="#2a1a0a", text_color=COLORS["warning"], border_color=COLORS["warning"], height=35, width=300, placeholder_text="Ej: Naruto, Dragon Ball, One Piece...")
+        self.entry_universo.pack(side="left", padx=(0, 10))
+        # Botones rapidos de universos comunes
+        for univ in ["Naruto", "Dragon Ball", "One Piece", "Pokemon"]:
+            ctk.CTkButton(universo_row, text=univ, command=lambda u=univ: self.universo_var.set(u), font=("Segoe UI", 10), fg_color=COLORS["bg_light"], hover_color=COLORS["warning"], width=70, height=28).pack(side="left", padx=2)
+        ctk.CTkLabel(universo_frame, text="💡 Indica el universo/franquicia para que la IA entienda el contexto de los DNAs", font=("Segoe UI", 10), text_color=COLORS["text_muted"]).pack(anchor="w")
         
         style_frame = ctk.CTkFrame(content4, fg_color="transparent")
         style_frame.pack(fill="x", pady=10)
@@ -1504,7 +1609,8 @@ class STUDIAApp:
         for ip_key, ip_data in IP_DETECTION.items():
             keywords = ip_data["keywords"]
             score = sum(1 for kw in keywords if kw.lower() in texto_lower)
-            if score >= 3 and score > mejor_score:
+            # Reducido a 1 keyword para detectar mejor (antes era 3)
+            if score >= 1 and score > mejor_score:
                 mejor_score = score
                 mejor_match = {"key": ip_key, "nombre": ip_data["nombre"], "estilo": ip_data["estilo"], "categoria": ip_data["categoria"], "iluminacion": ip_data["iluminacion"], "score": score, "keywords_found": [kw for kw in keywords if kw.lower() in texto_lower]}
         return mejor_match
@@ -1517,10 +1623,13 @@ class STUDIAApp:
         self._actualizar_estilos()
         self.estilo_anime.set(ip["estilo"])
         self.mood_iluminacion.set(ip["iluminacion"])
+        # Auto-rellenar el universo
+        self.universo_var.set(ip["nombre"])
         self._actualizar_stats()
         self.lbl_ip_detectada.configure(text=f"✅ {ip['nombre']} APLICADO", text_color=COLORS["success"])
         self.btn_aplicar_ip.pack_forget()
         self.log(f"[OK] Estilo aplicado: {ip['nombre']}")
+        self.log(f"[OK] Universo configurado: {ip['nombre']}")
     
     def _analizar_guion(self):
         guion = self.txt_guion.get("1.0", "end").strip()
@@ -1546,10 +1655,37 @@ class STUDIAApp:
             try:
                 ip_context = ""
                 if ip_detectada:
-                    ip_context = f"\nIMPORTANTE: Este guion esta basado en {ip_detectada['nombre']}.\n"
+                    ip_key = ip_detectada.get('key', '').lower()
+                    ip_nombre = ip_detectada.get('nombre', '')
+                    
+                    # Obtener contexto detallado del universo si existe
+                    universe_info = IP_UNIVERSE_CONTEXT.get(ip_key, "")
+                    
+                    if universe_info:
+                        ip_context = f"""
+═══════════════════════════════════════════════════════════════════════════════
+CONTEXTO DEL UNIVERSO DETECTADO: {ip_nombre}
+═══════════════════════════════════════════════════════════════════════════════
+
+{universe_info}
+
+INSTRUCCIONES ESPECIALES:
+- USA la información anterior para identificar correctamente a los personajes
+- Si el guion menciona un personaje conocido, usa sus características visuales canónicas
+- Incluye los rasgos distintivos del universo en cada CHARACTER DNA
+- Los personajes deben verse como en el anime/manga/juego original
+═══════════════════════════════════════════════════════════════════════════════
+"""
+                    else:
+                        ip_context = f"""
+IMPORTANTE: Este guion esta basado en el universo de {ip_nombre}.
+Los CHARACTER DNA deben describir a los personajes con el estilo visual de {ip_nombre}.
+Incluye detalles visuales caracteristicos de la franquicia (vestimenta, accesorios, rasgos distintivos del anime/serie).
+"""
                 prompt = f"""Analiza este guion y extrae:
 1. CHARACTER DNA (para cada personaje principal, max 4):
    Formato: CHARACTER_DNA: [Nombre], [gender], [age], [ethnicity], [build], [hair], [eyes], [features], [clothing], [accessories]
+   IMPORTANTE: Describe los personajes con sus rasgos visuales caracteristicos de la franquicia.
 2. ESCENARIOS con descripcion visual EN INGLES
 3. ESTILO VISUAL detectado
 4. TONO EMOCIONAL
@@ -2003,15 +2139,21 @@ REGLAS CRITICAS:
 RESPONDE SOLO JSON VALIDO:
 {{"escenas": [...]}}"""
 
-                    # Obtener CHARACTER DNA, STYLE DNA y opciones de audio
+                    # Obtener CHARACTER DNA, STYLE DNA, UNIVERSO y opciones de audio
                     character_dna = ""
                     style_dna = ""
+                    universo = ""
                     audio_terminators = ""
                     
                     if hasattr(self, 'character_dna_var'):
                         character_dna = self.character_dna_var.get().strip()
                     if hasattr(self, 'style_dna_var'):
                         style_dna = self.style_dna_var.get().strip()
+                    if hasattr(self, 'universo_var'):
+                        universo = self.universo_var.get().strip()
+                    # Usar universo detectado automaticamente si no hay manual
+                    if not universo and self.ip_detectada_data:
+                        universo = self.ip_detectada_data.get("nombre", "")
                     if hasattr(self, 'sin_dialogo') and self.sin_dialogo.get():
                         audio_terminators += "Silent scene, no dialogue, no speech, no talking, no lip movement. "
                     if hasattr(self, 'sin_musica') and self.sin_musica.get():
@@ -2020,9 +2162,19 @@ RESPONDE SOLO JSON VALIDO:
                     
                     # Instrucciones de CHARACTER DNA (si existe)
                     dna_instrucciones = ""
-                    if character_dna:
+                    
+                    # CONTEXTO DEL UNIVERSO (si existe)
+                    if universo:
                         dna_instrucciones += f"""
-PERSONAJE PRINCIPAL (usar MISMA descripcion en todos los prompts):
+UNIVERSO/FRANQUICIA: {universo}
+IMPORTANTE: Los CHARACTER DNAs describen personajes del universo de {universo}.
+Usa el estilo visual y estetica caracteristica de {universo} para estos personajes.
+"""
+                    
+                    if character_dna:
+                        universo_context = f" (del universo de {universo})" if universo else ""
+                        dna_instrucciones += f"""
+PERSONAJE PRINCIPAL{universo_context} (usar MISMA descripcion en todos los prompts):
 {character_dna}
 """
                     
@@ -2090,7 +2242,10 @@ TEXTOS A CONVERTIR EN ESCENAS VISUALES:
                         "calidad": "2K, highly detailed",
                         "max_personajes": 2,
                         "total_bloques": len(todas_escenas),
-                        "fecha": datetime.now().isoformat()
+                        "fecha": datetime.now().isoformat(),
+                        "universo": universo if universo else None,
+                        "character_dna": character_dna if character_dna else None,
+                        "style_dna": style_dna if style_dna else None
                     }
                     
                     # Anadir config SORA si es modo sora

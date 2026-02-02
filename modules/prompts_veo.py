@@ -28,6 +28,311 @@ VEO_DURACIONES = [
 from modules.prompts_sora import ESTILOS_VISUALES, SORA_PALETAS
 
 # ============================================================================
+# SYSTEM PROMPT PARA ANÁLISIS DE GUIÓN
+# ============================================================================
+
+SYSTEM_PROMPT_ANALISIS_VEO = """Eres un experto en análisis de guiones para contenido visual.
+Tu trabajo es analizar guiones y extraer información clave para generar videos con IA.
+Responde siempre en formato estructurado."""
+
+# ============================================================================
+# ANÁLISIS DE GUIÓN PARA CHARACTER DNA
+# ============================================================================
+
+def analizar_guion_para_character_dna(guion: str, universo: str = "") -> Dict[str, Any]:
+    """
+    Analiza un guión con IA para extraer CHARACTER DNA automáticamente.
+    
+    Similar a prompts_video.py pero optimizado para VEO.
+    
+    Args:
+        guion: Texto completo del guión
+        universo: Universo/franquicia si se conoce (Naruto, Dragon Ball, etc.)
+    
+    Returns:
+        Dict con 'character_dna', 'locations', 'analisis_completo'
+    """
+    import requests
+    
+    if not guion or not guion.strip():
+        return {
+            "character_dna": _construir_character_dna_fallback_veo(guion),
+            "locations": "",
+            "analisis_completo": "",
+            "error": "Guión vacío"
+        }
+    
+    # Obtener API key
+    api_key = None
+    api_url = None
+    model = None
+    
+    try:
+        from shared.config import get_claude_key, get_deepseek_key
+        
+        api_key = get_claude_key()
+        if api_key:
+            api_url = "https://api.anthropic.com/v1/messages"
+            model = "claude-sonnet-4-20250514"
+        else:
+            api_key = get_deepseek_key()
+            if api_key:
+                api_url = "https://api.deepseek.com/v1/chat/completions"
+                model = "deepseek-chat"
+    except ImportError:
+        import os
+        api_key = os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_API_KEY")
+        if api_key:
+            api_url = "https://api.anthropic.com/v1/messages"
+            model = "claude-sonnet-4-20250514"
+        else:
+            api_key = os.environ.get("DEEPSEEK_API_KEY")
+            if api_key:
+                api_url = "https://api.deepseek.com/v1/chat/completions"
+                model = "deepseek-chat"
+    
+    if not api_key:
+        print("[VEO][ANALISIS] No hay API key - usando fallback local")
+        return {
+            "character_dna": _construir_character_dna_fallback_veo(guion),
+            "locations": "",
+            "analisis_completo": "",
+            "error": "No API key"
+        }
+    
+    # Contexto de IP/Universo si existe
+    ip_context = ""
+    if universo:
+        ip_context = f"""
+IMPORTANTE: Este guión está basado en {universo}. 
+Los personajes deben describirse con el estilo visual característico de {universo}.
+Incluye los rasgos distintivos del universo en cada CHARACTER DNA.
+"""
+    
+    # Prompt de análisis
+    prompt = f"""Analiza este guión y extrae TODOS los elementos visuales importantes para crear CHARACTER DNA DETALLADO.
+
+OBJETIVO: Crear descripciones visuales ESPECÍFICAS para que cada elemento se vea IGUAL en todos los clips donde aparece.
+
+IMPORTANTE: CHARACTER DNA incluye PERSONAS + OBJETOS + LUGARES clave. Todo lo visual importante.
+{ip_context}
+1. CHARACTER DNA - Para CADA elemento importante (formato [Nombre] - descripción):
+
+EJEMPLO PARA PERSONAS:
+[Marta] - Adult woman, early 30s, shoulder-length wavy brown hair, warm brown eyes, gentle oval face, wearing cream-colored knit sweater, dark blue jeans, brown leather boots, delicate hands, soft melancholic smile
+
+EJEMPLO PARA OBJETOS:
+[Caja Misteriosa] - Weathered wooden box, 30cm, ornate brass hinges, mysterious symbols carved on lid, dust covering, locked with antique padlock
+
+EJEMPLO PARA ESCENARIOS:
+[Desván] - Attic room, slanted wooden ceiling, dusty atmosphere, single window with afternoon light streaming in, old furniture covered in white sheets, cobwebs in corners
+
+2. ESCENARIOS PRINCIPALES - Lista de los escenarios/locaciones donde ocurre la acción
+
+---
+GUIÓN A ANALIZAR:
+{guion}
+---
+
+Responde con CHARACTER DNA DETALLADO y VISUAL, sin campos vacíos ni [N/A]."""
+
+    try:
+        if "anthropic" in api_url:
+            # Claude API
+            response = requests.post(
+                api_url,
+                headers={
+                    "x-api-key": api_key,
+                    "anthropic-version": "2023-06-01",
+                    "content-type": "application/json"
+                },
+                json={
+                    "model": model,
+                    "max_tokens": 4000,
+                    "system": SYSTEM_PROMPT_ANALISIS_VEO,
+                    "messages": [{"role": "user", "content": prompt}]
+                },
+                timeout=60
+            )
+            
+            if response.status_code == 200:
+                resultado = response.json()["content"][0]["text"]
+            else:
+                print(f"[VEO][ANALISIS] Error API Claude: {response.status_code}")
+                return {
+                    "character_dna": _construir_character_dna_fallback_veo(guion),
+                    "locations": "",
+                    "analisis_completo": "",
+                    "error": f"API error {response.status_code}"
+                }
+        else:
+            # DeepSeek API
+            response = requests.post(
+                api_url,
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json"
+                },
+                json={
+                    "model": model,
+                    "messages": [
+                        {"role": "system", "content": SYSTEM_PROMPT_ANALISIS_VEO},
+                        {"role": "user", "content": prompt}
+                    ],
+                    "max_tokens": 4000
+                },
+                timeout=60
+            )
+            
+            if response.status_code == 200:
+                resultado = response.json()["choices"][0]["message"]["content"]
+            else:
+                print(f"[VEO][ANALISIS] Error API DeepSeek: {response.status_code}")
+                return {
+                    "character_dna": _construir_character_dna_fallback_veo(guion),
+                    "locations": "",
+                    "analisis_completo": "",
+                    "error": f"API error {response.status_code}"
+                }
+        
+        # Extraer CHARACTER DNA del resultado
+        character_dna = _extraer_character_dna_veo(resultado)
+        locations = _extraer_locations_veo(resultado)
+        
+        # Si no se extrajo nada, usar fallback
+        if not character_dna or len(character_dna) < 20:
+            character_dna = _construir_character_dna_fallback_veo(guion)
+        
+        return {
+            "character_dna": character_dna,
+            "locations": locations,
+            "analisis_completo": resultado,
+            "error": None
+        }
+        
+    except requests.exceptions.Timeout:
+        print("[VEO][ANALISIS] Timeout en API")
+        return {
+            "character_dna": _construir_character_dna_fallback_veo(guion),
+            "locations": "",
+            "analisis_completo": "",
+            "error": "Timeout"
+        }
+    except Exception as e:
+        print(f"[VEO][ANALISIS] Error: {e}")
+        return {
+            "character_dna": _construir_character_dna_fallback_veo(guion),
+            "locations": "",
+            "analisis_completo": "",
+            "error": str(e)
+        }
+
+
+def _extraer_character_dna_veo(texto_analisis: str) -> str:
+    """
+    Extrae CHARACTER_DNA del análisis de IA.
+    Versión simplificada y robusta.
+    """
+    resultado = []
+    capturando = False
+    
+    for linea in texto_analisis.split('\n'):
+        linea_limpia = linea.strip()
+        
+        # Detectar inicio de sección CHARACTER DNA
+        if 'CHARACTER DNA' in linea_limpia.upper() or 'CHARACTER_DNA' in linea_limpia.upper():
+            capturando = True
+            continue
+        
+        # Detectar fin (cuando empieza otra sección)
+        if capturando and linea_limpia:
+            if linea_limpia.startswith('2.') or 'ESCENARIOS' in linea_limpia.upper() or linea_limpia.startswith('---'):
+                capturando = False
+                continue
+        
+        # Capturar líneas con formato [Nombre] - descripción
+        if capturando and linea_limpia:
+            # Buscar patrón [Nombre] - descripción
+            match = re.match(r'\[([^\]]+)\]\s*[-–:]\s*(.+)', linea_limpia)
+            if match:
+                nombre = match.group(1).strip()
+                descripcion = match.group(2).strip()
+                
+                # Todo como CHARACTER_DNA para compatibilidad
+                tipo = "CHARACTER_DNA"
+                
+                resultado.append(f"{tipo}: {nombre}, {descripcion}")
+    
+    return '\n'.join(resultado) if resultado else ""
+
+
+def _extraer_locations_veo(texto_analisis: str) -> str:
+    """Extrae las locaciones/escenarios del análisis."""
+    resultado = []
+    capturando = False
+    
+    for linea in texto_analisis.split('\n'):
+        linea_limpia = linea.strip()
+        
+        # Detectar inicio de sección ESCENARIOS
+        if 'ESCENARIOS' in linea_limpia.upper() or 'LOCATIONS' in linea_limpia.upper():
+            capturando = True
+            continue
+        
+        if capturando and linea_limpia:
+            # Detectar fin
+            if linea_limpia.startswith('---') or linea_limpia.startswith('3.'):
+                break
+            
+            # Capturar líneas con contenido
+            if linea_limpia.startswith('-') or linea_limpia.startswith('•') or re.match(r'\[.+\]', linea_limpia):
+                resultado.append(linea_limpia)
+    
+    return '\n'.join(resultado) if resultado else ""
+
+
+def _construir_character_dna_fallback_veo(guion: str = "") -> str:
+    """
+    Genera CHARACTER DNA genérico detectando género desde el guión.
+    Fallback cuando no hay API disponible.
+    """
+    genero = _detectar_genero_personaje_veo(guion)
+    
+    if genero == 'female':
+        return """CHARACTER_DNA: Marta, female, early 30s, caucasian, slender build, shoulder-length wavy brown hair with natural highlights, warm brown eyes with expressive eyebrows, gentle oval face, soft smile, wearing casual cream-colored knit sweater, dark blue jeans, small silver earrings, delicate hands, natural makeup, warm and approachable demeanor"""
+    else:
+        return """CHARACTER_DNA: [Protagonist], male, early 30s, caucasian, athletic build with defined shoulders, short dark brown hair styled naturally, deep blue eyes with strong gaze, square jawline, confident posture, wearing dark navy casual jacket over white shirt, dark pants, no jewelry, strong hands, determined but kind expression"""
+
+
+def _detectar_genero_personaje_veo(guion: str) -> str:
+    """Detecta el género predominante del personaje principal en el guión."""
+    if not guion:
+        return 'male'
+    
+    guion_lower = guion.lower()
+    
+    # Indicadores femeninos
+    fem_indicators = ['ella', 'mujer', 'chica', 'madre', 'hija', 'hermana', 'esposa', 'novia', 
+                      'abuela', 'tía', 'princesa', 'reina', 'señora', 'dama', 'niña',
+                      'la protagonista', 'nuestra heroína', 'marta', 'maría', 'ana', 'lucía']
+    
+    # Indicadores masculinos  
+    masc_indicators = ['él', 'hombre', 'chico', 'padre', 'hijo', 'hermano', 'esposo', 'novio',
+                       'abuelo', 'tío', 'príncipe', 'rey', 'señor', 'caballero', 'niño',
+                       'el protagonista', 'nuestro héroe', 'juan', 'carlos', 'pedro', 'luis']
+    
+    fem_count = sum(1 for ind in fem_indicators if ind in guion_lower)
+    masc_count = sum(1 for ind in masc_indicators if ind in guion_lower)
+    
+    if fem_count > masc_count:
+        return 'female'
+    elif masc_count > fem_count:
+        return 'male'
+    else:
+        return 'female'  # Default femenino (más común en cuentos)
+
+
+# ============================================================================
 # FUNCIONES DE DIVISIÓN ATÓMICA
 # ============================================================================
 
@@ -260,27 +565,214 @@ def generar_accion_especifica_veo(texto: str, duracion: int) -> str:
         return "Character performing primary action, focused movement with clear intent, emotional expression visible"
 
 
-def generar_movimiento_camara_veo(texto: str, emocion: str) -> str:
-    """Genera movimiento de cámara SIMPLE para VEO (solo 1 movimiento)."""
+# ============================================================================
+# BANCO DE CÁMARAS VARIADAS
+# ============================================================================
+
+# Contador global para rotar cámaras (evitar repetición)
+_camera_rotation_index = 0
+
+CAMARAS_POR_TIPO = {
+    "accion": [
+        "FAST TRACKING shot following action at speed",
+        "LOW ANGLE dynamic shot emphasizing power",
+        "WHIP PAN following rapid movement",
+        "HANDHELD shaky cam increasing tension",
+        "SNAP ZOOM to intense moment",
+        "DUTCH ANGLE tilted dramatic framing",
+        "CRANE SHOT sweeping over action",
+        "POV shot from character perspective",
+        "TRACKING alongside subject in motion",
+        "STEADICAM fluid pursuit shot"
+    ],
+    "emocion": [
+        "EXTREME CLOSE-UP on eyes/face",
+        "SLOW PUSH-IN building intensity",
+        "PULL BACK revealing isolation",
+        "CIRCULAR ORBIT around subject",
+        "STATIC FRONTAL intimate framing",
+        "SIDE PROFILE contemplative angle",
+        "OVER SHOULDER intimate perspective",
+        "MACRO DETAIL shot on key element",
+        "REFLECTION SHOT in surface/mirror",
+        "SILHOUETTE against light source"
+    ],
+    "establecimiento": [
+        "WIDE ESTABLISHING panoramic view",
+        "AERIAL DRONE sweeping landscape",
+        "CRANE UP revealing scale",
+        "DOLLY FORWARD into scene",
+        "TILT UP revealing height",
+        "PAN across environment",
+        "STATIC WIDE contextual framing",
+        "TRACKING THROUGH environment",
+        "BIRD'S EYE overhead perspective",
+        "GOLDEN HOUR silhouette shot"
+    ],
+    "transicion": [
+        "MATCH CUT visual transition",
+        "FADE THROUGH time passage",
+        "ZOOM OUT to reveal context",
+        "RACK FOCUS shifting attention",
+        "SPLIT SCREEN comparison",
+        "MERGE SHOT combining elements",
+        "DISSOLVE atmospheric blend",
+        "WIPE revealing new scene",
+        "HARD CUT dramatic break",
+        "SMASH ZOOM sudden intensity"
+    ],
+    "climax": [
+        "SNAP ZOOM to dramatic peak",
+        "360 ORBIT around climactic moment",
+        "ACCELERATING PUSH-IN building tension",
+        "CRANE DOWN to reveal impact",
+        "EXPLOSIVE PULL BACK from action",
+        "FREEZE FRAME capturing moment",
+        "RAPID CUTTING montage style",
+        "SLOW MOTION emphasis shot",
+        "DRAMATIC LOW ANGLE hero framing",
+        "EPIC WIDE capturing scale"
+    ]
+}
+
+# Cámaras específicas para contenidos de anime
+CAMARAS_ANIME = [
+    "DRAMATIC LOW ANGLE looking up at character",
+    "SPEED LINES tracking rapid motion",
+    "EXTREME CLOSE-UP on intense eyes",
+    "SIDE PROFILE dramatic lighting",
+    "360 ORBIT during power moment",
+    "SNAP ZOOM to reaction face",
+    "WIDE ESTABLISHING showing scale",
+    "OVERHEAD looking down at scene",
+    "DUTCH ANGLE during tension",
+    "HANDHELD chaos during battle"
+]
+
+
+def generar_movimiento_camara_veo(texto: str, emocion: str, escena_num: int = 1, total_escenas: int = 1) -> str:
+    """
+    Genera movimiento de cámara VARIADO para VEO.
+    v2.0 - Sistema de rotación + detección de tipo de escena
+    
+    Args:
+        texto: Texto de la escena
+        emocion: Emoción detectada
+        escena_num: Número de escena actual
+        total_escenas: Total de escenas (para posición)
+    """
+    global _camera_rotation_index
     texto_lower = texto.lower()
     
-    # VEO prefiere movimientos simples
-    if "explo" in texto_lower or "rápid" in texto_lower or "veloz" in texto_lower:
-        return "Fast tracking shot following action"
-    elif "cara" in texto_lower or "ojo" in texto_lower or "rostro" in texto_lower:
-        return "Slow push-in to close-up"
-    elif "corr" in texto_lower or "persig" in texto_lower:
-        return "Handheld tracking following character"
-    elif "ciudad" in texto_lower or "edificio" in texto_lower:
-        return "Smooth aerial establishing shot"
+    # 1. Detectar TIPO de escena
+    tipo_escena = _detectar_tipo_escena(texto_lower, emocion, escena_num, total_escenas)
+    
+    # 2. Obtener banco de cámaras para ese tipo
+    camaras_disponibles = CAMARAS_POR_TIPO.get(tipo_escena, CAMARAS_POR_TIPO["emocion"])
+    
+    # 3. Detectar si es contenido anime (para usar cámaras específicas)
+    es_anime = _es_contenido_anime(texto_lower)
+    if es_anime and tipo_escena in ["accion", "climax"]:
+        camaras_disponibles = CAMARAS_ANIME
+    
+    # 4. Seleccionar cámara rotando (evitar repetición)
+    idx = (_camera_rotation_index + escena_num) % len(camaras_disponibles)
+    camara_seleccionada = camaras_disponibles[idx]
+    
+    # 5. Incrementar rotación global
+    _camera_rotation_index = (_camera_rotation_index + 1) % 100
+    
+    # 6. Añadir contexto específico del texto si aplica
+    camara_final = _personalizar_camara(camara_seleccionada, texto_lower, emocion)
+    
+    return camara_final
+
+
+def _detectar_tipo_escena(texto_lower: str, emocion: str, escena_num: int, total_escenas: int) -> str:
+    """Detecta el tipo de escena para seleccionar banco de cámaras apropiado."""
+    
+    # Posición en el guion
+    posicion = escena_num / max(total_escenas, 1)
+    
+    # Palabras clave para cada tipo
+    palabras_accion = ["explo", "atac", "luch", "corr", "salt", "golpe", "ruge", "destru", 
+                       "choc", "veloz", "rápid", "dispar", "pelea", "combat"]
+    palabras_establecimiento = ["ciudad", "mundo", "tierra", "aldea", "villa", "montaña", 
+                                "paisaje", "vista", "lugar", "escenario"]
+    palabras_climax = ["final", "poder", "transforma", "despiert", "activ", "máximo", 
+                       "último", "explota", "libera", "rinnegan", "sharingan", "byakugan"]
+    palabras_transicion = ["años", "tiempo", "pasó", "después", "más tarde", "creció", 
+                           "cambió", "transición"]
+    
+    # Detectar por palabras clave
+    for palabra in palabras_climax:
+        if palabra in texto_lower:
+            return "climax"
+    
+    for palabra in palabras_accion:
+        if palabra in texto_lower:
+            return "accion"
+    
+    for palabra in palabras_transicion:
+        if palabra in texto_lower:
+            return "transicion"
+    
+    for palabra in palabras_establecimiento:
+        if palabra in texto_lower:
+            return "establecimiento"
+    
+    # Detectar por emoción
+    if emocion in ["terror", "miedo", "pánico", "anger", "fury"]:
+        return "accion"
+    elif emocion in ["tristeza", "soledad", "sadness", "sorrow", "loneliness"]:
+        return "emocion"
+    elif emocion in ["euphoric joy", "triumphant confidence", "empowerment"]:
+        if posicion > 0.8:  # Últimas escenas
+            return "climax"
+        return "emocion"
+    
+    # Por defecto según posición
+    if posicion < 0.15:  # Primeras escenas
+        return "establecimiento"
+    elif posicion > 0.85:  # Últimas escenas
+        return "climax"
     else:
-        # Según emoción
-        if emocion in ["terror", "miedo", "pánico"]:
-            return "Shaky handheld cam emphasizing urgency"
-        elif emocion in ["tristeza", "soledad"]:
-            return "Slow dolly-in emphasizing isolation"
-        else:
-            return "Smooth cinematic tracking shot"
+        return "emocion"
+
+
+def _es_contenido_anime(texto_lower: str) -> bool:
+    """Detecta si el contenido es de anime/manga."""
+    palabras_anime = [
+        "naruto", "sasuke", "sakura", "kakashi", "hokage", "chakra", "jutsu",
+        "goku", "vegeta", "saiyan", "dragon ball", "kamehameha",
+        "luffy", "zoro", "one piece", "pirata", "haki",
+        "titan", "eren", "mikasa", "levi",
+        "ninja", "shinobi", "kunai", "sharingan", "byakugan", "rinnegan",
+        "kyubi", "kurama", "jinchuriki", "bijuu",
+        "anime", "manga"
+    ]
+    return any(palabra in texto_lower for palabra in palabras_anime)
+
+
+def _personalizar_camara(camara_base: str, texto_lower: str, emocion: str) -> str:
+    """Añade personalización contextual a la cámara seleccionada."""
+    
+    # Añadir modificadores según contexto
+    if "ojo" in texto_lower or "mirada" in texto_lower or "rinnegan" in texto_lower:
+        if "CLOSE" not in camara_base:
+            return f"{camara_base}, then SNAP to eyes"
+    
+    if "paraliz" in texto_lower or "inmóvil" in texto_lower or "congel" in texto_lower:
+        return f"{camara_base}, HOLDING on frozen moment"
+    
+    if "transform" in texto_lower or "despiert" in texto_lower:
+        return f"{camara_base} as transformation unfolds"
+    
+    if "solo" in texto_lower or "aislad" in texto_lower:
+        if "PULL" not in camara_base and "WIDE" not in camara_base:
+            return f"{camara_base}, emphasizing isolation"
+    
+    return camara_base
 
 
 def generar_sfx_veo(texto: str) -> str:
@@ -342,11 +834,12 @@ def construir_prompt_veo(
     character_dna: str,
     duracion: int,
     aspecto: str,
-    num_clip: int
+    num_clip: int,
+    total_clips: int = 1
 ) -> str:
     """
     Construye un prompt VEO con formato estructurado (igual que SORA).
-    v4.0 - Traducción literal + descripciones específicas.
+    v5.0 - Traducción literal + descripciones específicas + cámaras variadas.
     """
     texto_lower = texto.lower()
     
@@ -412,8 +905,8 @@ def construir_prompt_veo(
     # Aplicar dinamismo (mayúsculas)
     accion = aplicar_dinamismo_veo(accion)
     
-    # Camera y SFX
-    camera = generar_movimiento_camara_veo(texto, emocion)
+    # Camera y SFX - v5.0 con variedad de cámaras
+    camera = generar_movimiento_camara_veo(texto, emocion, num_clip, total_clips)
     sfx = generar_sfx_veo(texto)
     
     # Detectar locación (mejorada)
@@ -579,6 +1072,7 @@ def generar_prompts_veo(
     
     # Generar prompts
     prompts_generados = []
+    total = len(todos_clips)
     for i, clip in enumerate(todos_clips, 1):
         prompt = construir_prompt_veo(
             texto=clip["texto"],
@@ -586,7 +1080,8 @@ def generar_prompts_veo(
             character_dna=character_dna,
             duracion=clip["duracion"],
             aspecto=aspecto,
-            num_clip=i
+            num_clip=i,
+            total_clips=total
         )
         
         prompts_generados.append({
@@ -624,13 +1119,15 @@ def generar_prompt_veo_single(
     total_escenas: int = 1,
     guion_completo: str = "",
     character_dna: str = "",
-    ip_detectada: dict = None
+    ip_detectada: dict = None,
+    universo: str = ""
 ) -> str:
     """
-    Wrapper para generar UN SOLO prompt VEO desde prompts_video.py
+    Genera UN SOLO prompt VEO usando IA (Claude o DeepSeek).
+    
+    v3.0 - CON SOPORTE PARA UNIVERSO/FRANQUICIA
     
     VEO genera clips atómicos de 3-5 segundos con 1 acción por clip.
-    Esta función adapta la interfaz de prompts_video.py al generador VEO.
     
     Args:
         texto_es: Texto de esta escena/clip (ya atomizado)
@@ -641,10 +1138,56 @@ def generar_prompt_veo_single(
         guion_completo: Guion completo para contexto
         character_dna: CHARACTER DNA string
         ip_detectada: IP detectada (Dragon Ball, Naruto, etc.)
+        universo: Universo/franquicia de los personajes (Naruto, Dragon Ball, etc.)
     
     Returns:
         String con el prompt VEO completo
     """
+    import requests
+    
+    # Intentar obtener API keys
+    api_key = None
+    api_url = None
+    model = None
+    
+    try:
+        from shared.config import get_claude_key, get_deepseek_key
+        
+        # Intentar Claude primero
+        api_key = get_claude_key()
+        if api_key:
+            api_url = "https://api.anthropic.com/v1/messages"
+            model = "claude-sonnet-4-20250514"
+            print(f"[VEO] Usando Claude API")
+        else:
+            # Intentar DeepSeek
+            api_key = get_deepseek_key()
+            if api_key:
+                api_url = "https://api.deepseek.com/v1/chat/completions"
+                model = "deepseek-chat"
+                print(f"[VEO] Usando DeepSeek API")
+    except ImportError:
+        print("[VEO] No se pudo importar config, buscando en variables de entorno...")
+        import os
+        api_key = os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_API_KEY")
+        if api_key:
+            api_url = "https://api.anthropic.com/v1/messages"
+            model = "claude-sonnet-4-20250514"
+        else:
+            api_key = os.environ.get("DEEPSEEK_API_KEY")
+            if api_key:
+                api_url = "https://api.deepseek.com/v1/chat/completions"
+                model = "deepseek-chat"
+    
+    # Determinar el universo PRIMERO (prioridad: parámetro > ip_detectada)
+    universo_final = universo
+    if not universo_final and ip_detectada:
+        universo_final = ip_detectada.get("nombre", "")
+    
+    if not api_key:
+        print("[VEO][ERROR] No hay API key configurada - usando fallback local")
+        return _generar_prompt_veo_fallback(texto_es, estilo_info, plataforma_info, escena_num, total_escenas, character_dna, universo_final)
+    
     # Extraer style DNA del estilo_info
     style_dna = estilo_info.get('prompt_style', 'Pixar 3D animation style')
     
@@ -655,19 +1198,202 @@ def generar_prompt_veo_single(
     # Extraer aspecto de plataforma_info
     aspecto = plataforma_info.get('aspect', '9:16')
     
-    # Para VEO, generar UN SOLO clip atómico con texto_es
-    # (prompts_video.py ya dividió en acciones atómicas)
-    resultado = generar_prompts_veo(
-        guion=texto_es,  # Ya es atómico
+    # Contexto del universo para el system prompt
+    universo_context = ""
+    if universo_final:
+        universo_context = f"""
+10. UNIVERSE/FRANCHISE: This content is from the {universo_final} universe
+    - Use visual style and aesthetics characteristic of {universo_final}
+    - Character designs should match {universo_final} art style
+    - Environment and atmosphere should feel like {universo_final}
+"""
+    
+    # SYSTEM PROMPT para VEO 3.1 - v5.0 con variedad de cámaras
+    system_prompt = f"""You are an expert VIDEO PROMPT creator for Google VEO 3.1.
+
+VEO creates SHORT ATOMIC CLIPS (3-5 seconds) with ONE clear action per clip.
+
+RULES:
+1. ALWAYS include STYLE DNA at the start
+2. ALWAYS include CHARACTER DNA for any characters mentioned
+3. VEO clips are SHORT (3-5s) - describe ONE action only
+4. Be EXTREMELY SPECIFIC and VISUAL
+5. Include Camera movement - VARY cameras across clips (see CAMERA VARIETY below)
+6. Include SFX sounds
+7. End with: NO TALKING, NO LIP SYNC, NO TEXT
+8. Translate Spanish to English naturally
+9. NO celebrity names - describe appearance instead
+10. NEVER repeat the same camera movement in consecutive clips{universo_context}
+
+CAMERA VARIETY - Use these based on scene type:
+- ACTION: Fast tracking, Low angle, Whip pan, Handheld shaky, Snap zoom, Dutch angle, Crane shot, POV
+- EMOTION: Extreme close-up, Slow push-in, Pull back, Circular orbit, Static frontal, Side profile, Reflection shot
+- ESTABLISHING: Wide panoramic, Aerial drone, Crane up, Tilt up, Pan across, Bird's eye
+- CLIMAX: 360 orbit, Accelerating push-in, Snap zoom, Slow motion emphasis, Epic wide
+- ANIME-STYLE: Dramatic low angle, Speed lines tracking, Intense eye close-up, 360 orbit power moment
+
+FORMAT:
+STYLE DNA: [provided style]
+
+CHARACTERS/OBJECTS IN THIS SCENE:
+[list characters with their DNA descriptions]
+
+Scene: [Brief location description]
+
+[0-5s]: [ONE specific visual action with dynamic verbs in CAPS]
+
+Camera: [VARIED camera from list above]. SFX: [specific sounds]
+
+NO TALKING, NO LIP SYNC, NO TEXT"""
+
+    # Contexto del universo para el user prompt
+    universo_user_context = ""
+    if universo_final:
+        universo_user_context = f"""
+UNIVERSE/FRANCHISE: {universo_final}
+IMPORTANT: The CHARACTER DNA describes characters from the {universo_final} universe.
+Use the visual style and characteristic aesthetics of {universo_final} for these characters.
+"""
+
+    # Determinar posición y tipo de cámara sugerido
+    posicion = escena_num / max(total_escenas, 1)
+    if posicion < 0.15:
+        posicion_hint = "OPENING scene - prefer ESTABLISHING cameras (wide, aerial, crane up)"
+    elif posicion > 0.85:
+        posicion_hint = "CLIMAX/ENDING scene - prefer DRAMATIC cameras (snap zoom, 360 orbit, epic wide)"
+    elif posicion > 0.6:
+        posicion_hint = "BUILD-UP scene - prefer TENSION cameras (push-in, handheld, dutch angle)"
+    else:
+        posicion_hint = "MIDDLE scene - vary cameras (tracking, close-up, orbit, side profile)"
+    
+    # Construir el user prompt
+    user_prompt = f"""Create a VEO 3.1 video prompt (5 seconds, ONE action) for this narration.
+
+CLIP: {escena_num} of {total_escenas}
+POSITION: {posicion_hint}
+
+CAMERA RULE: DO NOT use "slow push-in" or "slow zoom" repeatedly. VARY the camera movement!
+{universo_user_context}
+SPANISH NARRATION:
+{texto_es}
+
+STYLE DNA TO USE:
+{style_dna}
+
+CHARACTER DNA AVAILABLE:
+{character_dna}
+
+ASPECT RATIO: {aspecto}
+
+FULL SCRIPT CONTEXT:
+{guion_completo[:400] if guion_completo else 'Not provided'}
+
+Generate ONE atomic prompt now. Be specific, use dynamic CAPS verbs, describe what we SEE.
+IMPORTANT: Choose a DYNAMIC and VARIED camera movement appropriate for this scene position."""
+
+    try:
+        if "anthropic" in api_url:
+            # Claude API
+            headers = {
+                "Content-Type": "application/json",
+                "x-api-key": api_key,
+                "anthropic-version": "2023-06-01"
+            }
+            payload = {
+                "model": model,
+                "max_tokens": 500,
+                "system": system_prompt,
+                "messages": [{"role": "user", "content": user_prompt}]
+            }
+        else:
+            # DeepSeek API (OpenAI compatible)
+            headers = {
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}"
+            }
+            payload = {
+                "model": model,
+                "max_tokens": 500,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt}
+                ]
+            }
+        
+        print(f"[VEO] Llamando a {model} para escena {escena_num}/{total_escenas}...")
+        response = requests.post(api_url, headers=headers, json=payload, timeout=60)
+        response.raise_for_status()
+        
+        data = response.json()
+        
+        # Extraer respuesta según el formato de la API
+        if "anthropic" in api_url:
+            prompt_generado = data.get("content", [{}])[0].get("text", "")
+        else:
+            prompt_generado = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+        
+        if prompt_generado:
+            print(f"[VEO] ✅ Prompt generado: {len(prompt_generado)} caracteres")
+            return prompt_generado.strip()
+        else:
+            print(f"[VEO][ERROR] Respuesta vacía de la API")
+            return _generar_prompt_veo_fallback(texto_es, estilo_info, plataforma_info, escena_num, total_escenas, character_dna, universo_final)
+            
+    except requests.exceptions.Timeout:
+        print(f"[VEO][ERROR] Timeout en la API")
+        return _generar_prompt_veo_fallback(texto_es, estilo_info, plataforma_info, escena_num, total_escenas, character_dna, universo_final)
+    except requests.exceptions.RequestException as e:
+        print(f"[VEO][ERROR] Error de conexión: {e}")
+        return _generar_prompt_veo_fallback(texto_es, estilo_info, plataforma_info, escena_num, total_escenas, character_dna, universo_final)
+    except Exception as e:
+        print(f"[VEO][ERROR] Error inesperado: {e}")
+        import traceback
+        traceback.print_exc()
+        return _generar_prompt_veo_fallback(texto_es, estilo_info, plataforma_info, escena_num, total_escenas, character_dna, universo_final)
+
+
+def _generar_prompt_veo_fallback(
+    texto_es: str,
+    estilo_info: dict,
+    plataforma_info: dict,
+    escena_num: int,
+    total_escenas: int,
+    character_dna: str,
+    universo: str = ""
+) -> str:
+    """
+    Fallback local cuando la IA no está disponible.
+    Usa el sistema de construcción local con cámaras variadas.
+    """
+    print(f"[VEO] Usando generación local (fallback){' - Universo: ' + universo if universo else ''}")
+    
+    style_dna = estilo_info.get('prompt_style', 'Pixar 3D animation style')
+    aspecto = plataforma_info.get('aspect', '9:16')
+    
+    # Añadir contexto del universo al style_dna si existe
+    if universo:
+        style_dna = f"{universo} anime style, {style_dna}"
+    
+    if not character_dna or not character_dna.strip():
+        character_dna = "CHARACTER_DNA: [GENERIC], male, 30s, athletic build, determined expression"
+    
+    # Añadir contexto del universo al character_dna si existe
+    if universo and character_dna:
+        character_dna = f"[{universo} universe character] {character_dna}"
+    
+    # Usar construir_prompt_veo directamente para pasar escena_num y total_escenas
+    # Esto permite usar el sistema de cámaras variadas
+    prompt = construir_prompt_veo(
+        texto=texto_es,
         style_dna=style_dna,
         character_dna=character_dna,
-        num_clips_deseados=1,  # Solo 1 clip atómico
-        duracion_clip=4,  # 4s típico de VEO
-        aspecto=aspecto
+        duracion=5,
+        aspecto=aspecto,
+        num_clip=escena_num,
+        total_clips=total_escenas
     )
     
-    # Devolver el prompt generado
-    if resultado and len(resultado) > 0:
-        return resultado[0]["prompt"]
+    if prompt:
+        return prompt
     else:
         return f"[ERROR] No se pudo generar prompt VEO para: {texto_es[:100]}"

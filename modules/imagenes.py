@@ -2,8 +2,12 @@
 # -*- coding: utf-8 -*-
 """
 ╔═══════════════════════════════════════════════════════════════════════════════╗
-║           GENERADOR DE IMÁGENES - NANOBANANA PRO / FLUX                       ║
-║                    Replicate API - MÓDULO STUD.I.A ULTIMATE                   ║
+║           🖼️ GENERADOR DE IMÁGENES - STUD.I.A ULTIMATE                        ║
+║                                                                               ║
+║  OPCIONES:                                                                    ║
+║  1. GenAIPro API (genaipro.vn) - Acceso a Google Imagen/VEO                  ║
+║  2. Replicate API - Flux/NanoBanana                                          ║
+║  3. Exportar para Extensiones (Grok/VEO Automation)                          ║
 ╚═══════════════════════════════════════════════════════════════════════════════╝
 """
 
@@ -26,11 +30,21 @@ from tkinter import filedialog, messagebox
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 try:
-    from shared.config import config, get_replicate_key
+    from shared.config import config
     from shared.data import shared_data, get_current_prompts, set_current_prompts
     STANDALONE = False
 except ImportError:
     STANDALONE = True
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# CONFIGURACIÓN
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# GenAIPro API (proxy a Google Imagen/VEO)
+GENAIPRO_BASE_URL = "https://genaipro.vn/api/v1"
+
+# Replicate API
+REPLICATE_BASE_URL = "https://api.replicate.com/v1"
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # CONFIGURACIÓN VISUAL
@@ -72,119 +86,38 @@ FONTS = {
 # ═══════════════════════════════════════════════════════════════════════════════
 
 APIS_INFO = {
-    "nanobanana-2k": {
-        "nombre": "NanoBanana Pro 2K",
-        "model": "google/nano-banana-pro",
-        "precio": 0.15,
-        "icon": "🍌",
-        "descripcion": "$0.15/img - Alta calidad 2K"
+    # GenAIPro (Google Imagen)
+    "genaipro": {
+        "nombre": "🌟 GenAIPro (Google Imagen)",
+        "precio": "~créditos",
+        "icon": "🌟",
+        "descripcion": "Google Imagen vía genaipro.vn",
+        "provider": "genaipro"
     },
-    "nanobanana-4k": {
-        "nombre": "NanoBanana Pro 4K",
-        "model": "google/nano-banana-pro",
-        "precio": 0.30,
-        "icon": "🍌",
-        "descripcion": "$0.30/img - Ultra calidad 4K"
-    },
+    # Replicate
     "flux-schnell": {
-        "nombre": "Flux Schnell",
+        "nombre": "⚡ Flux Schnell",
         "model": "black-forest-labs/flux-schnell",
-        "precio": 0.003,
+        "precio": "$0.003/img",
         "icon": "⚡",
-        "descripcion": "$0.003/img - Súper rápido"
+        "descripcion": "Súper rápido y barato",
+        "provider": "replicate"
     },
     "flux-dev": {
-        "nombre": "Flux Dev",
+        "nombre": "🎨 Flux Dev",
         "model": "black-forest-labs/flux-dev",
-        "precio": 0.025,
+        "precio": "$0.025/img",
         "icon": "🎨",
-        "descripcion": "$0.025/img - Alta calidad"
+        "descripcion": "Alta calidad",
+        "provider": "replicate"
     },
 }
 
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# COMPONENTES UI REUTILIZABLES
-# ═══════════════════════════════════════════════════════════════════════════════
-
-class CTkCard(ctk.CTkFrame):
-    """Card con estilo moderno."""
-    def __init__(self, master, title=None, icon=None, **kwargs):
-        super().__init__(
-            master,
-            fg_color=COLORS["bg_card"],
-            corner_radius=15,
-            border_width=1,
-            border_color=COLORS["border"],
-            **kwargs
-        )
-        
-        if title:
-            header = ctk.CTkFrame(self, fg_color="transparent")
-            header.pack(fill="x", padx=20, pady=(15, 10))
-            
-            title_text = f"{icon}  {title}" if icon else title
-            ctk.CTkLabel(
-                header,
-                text=title_text,
-                font=FONTS["subtitle"],
-                text_color=COLORS["cyan"]
-            ).pack(side="left")
-
-
-class StepIndicator(ctk.CTkFrame):
-    """Indicador de paso numerado."""
-    def __init__(self, master, number, title, description="", **kwargs):
-        super().__init__(master, fg_color="transparent", **kwargs)
-        
-        circle = ctk.CTkFrame(self, width=32, height=32, corner_radius=16, fg_color=COLORS["primary"])
-        circle.pack(side="left", padx=(0, 12))
-        circle.pack_propagate(False)
-        
-        ctk.CTkLabel(circle, text=str(number), font=("Segoe UI", 13, "bold"), text_color="#ffffff").place(relx=0.5, rely=0.5, anchor="center")
-        
-        text_frame = ctk.CTkFrame(self, fg_color="transparent")
-        text_frame.pack(side="left", fill="x", expand=True)
-        
-        ctk.CTkLabel(text_frame, text=title, font=FONTS["body"], text_color=COLORS["text"], anchor="w").pack(fill="x")
-        
-        if description:
-            ctk.CTkLabel(text_frame, text=description, font=FONTS["tiny"], text_color=COLORS["text_muted"], anchor="w").pack(fill="x")
-
-
-class ModelCard(ctk.CTkFrame):
-    """Card para selección de modelo."""
-    def __init__(self, master, api_id, info, variable, command, **kwargs):
-        super().__init__(master, fg_color=COLORS["bg_light"], corner_radius=10, **kwargs)
-        
-        self.variable = variable
-        self.api_id = api_id
-        self.command = command
-        
-        content = ctk.CTkFrame(self, fg_color="transparent")
-        content.pack(fill="both", expand=True, padx=12, pady=10)
-        
-        rb = ctk.CTkRadioButton(
-            content,
-            text=f"  {info['icon']}  {info['nombre']}",
-            variable=variable,
-            value=api_id,
-            command=command,
-            font=FONTS["body"],
-            text_color=COLORS["text"],
-            fg_color=COLORS["primary"],
-            hover_color=COLORS["primary_hover"],
-            border_color=COLORS["border_light"]
-        )
-        rb.pack(anchor="w")
-        
-        ctk.CTkLabel(
-            content,
-            text=f"     {info['descripcion']}",
-            font=FONTS["tiny"],
-            text_color=COLORS["text_muted"]
-        ).pack(anchor="w")
-
+ASPECT_RATIOS = {
+    "9:16": {"genaipro": "IMAGE_ASPECT_RATIO_PORTRAIT", "replicate": "9:16", "desc": "📱 Vertical (TikTok/Reels)"},
+    "16:9": {"genaipro": "IMAGE_ASPECT_RATIO_LANDSCAPE", "replicate": "16:9", "desc": "🖥️ Horizontal (YouTube)"},
+    "1:1": {"genaipro": "IMAGE_ASPECT_RATIO_SQUARE", "replicate": "1:1", "desc": "⬛ Cuadrado (Instagram)"},
+}
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # CLASE PRINCIPAL
@@ -199,14 +132,16 @@ class GeneradorImagenesGUI:
         if not embedded:
             ctk.set_appearance_mode("dark")
             self.root.title("🖼️ Generador de Imágenes - STUD.I.A")
-            self.root.geometry("900x850")
+            self.root.geometry("950x900")
             self.root.configure(fg_color=COLORS["bg_dark"])
         
         # Variables
         self.json_path = tk.StringVar()
-        self.api_key = tk.StringVar()
+        self.genaipro_key = tk.StringVar()
+        self.replicate_key = tk.StringVar()
         self.output_folder = tk.StringVar(value="")
-        self.api_type = tk.StringVar(value="flux-schnell")  # Default más barato
+        self.api_type = tk.StringVar(value="genaipro")
+        self.aspect_ratio = tk.StringVar(value="9:16")
         self.start_from = tk.IntVar(value=1)
         self.end_at = tk.StringVar(value="")
         self.skip_existing = tk.BooleanVar(value=True)
@@ -215,17 +150,15 @@ class GeneradorImagenesGUI:
         self.running = False
         self.stop_requested = False
         self.json_data = None
-        self.json_config = {}
         self.stats = {"generadas": 0, "saltadas": 0, "errores": 0}
         self.log_queue = queue.Queue()
-        self.key_visible = False
         
-        # Cargar API key
+        # Cargar keys guardadas
+        self._load_saved_keys()
+        
+        # Suscribirse a prompts
         if not STANDALONE:
             try:
-                key = get_replicate_key()
-                if key:
-                    self.api_key.set(key)
                 shared_data.subscribe("prompts_ready", self._on_prompts_received)
             except:
                 pass
@@ -233,40 +166,51 @@ class GeneradorImagenesGUI:
         self.crear_interfaz()
         self.check_logs()
     
+    def _load_saved_keys(self):
+        """Carga API keys guardadas."""
+        config_file = Path(__file__).parent.parent / "output" / "config.json"
+        if config_file.exists():
+            try:
+                with open(config_file, 'r') as f:
+                    data = json.load(f)
+                    self.genaipro_key.set(data.get("genaipro_key", ""))
+                    self.replicate_key.set(data.get("replicate_key", ""))
+            except:
+                pass
+    
+    def _save_keys(self):
+        """Guarda API keys."""
+        config_file = Path(__file__).parent.parent / "output" / "config.json"
+        config_file.parent.mkdir(exist_ok=True)
+        
+        data = {}
+        if config_file.exists():
+            try:
+                with open(config_file, 'r') as f:
+                    data = json.load(f)
+            except:
+                pass
+        
+        data["genaipro_key"] = self.genaipro_key.get()
+        data["replicate_key"] = self.replicate_key.get()
+        
+        with open(config_file, 'w') as f:
+            json.dump(data, f, indent=2)
+    
     def _on_prompts_received(self, prompts_json):
         if prompts_json:
             self.json_data = prompts_json
             n = len(prompts_json.get("escenas", []))
             self.add_log(f"✅ JSON recibido desde Prompts: {n} escenas")
-            self.actualizar_coste()
-    
-    def cargar_json_de_modulo(self):
-        if STANDALONE:
-            messagebox.showinfo("Info", "Solo disponible en STUD.I.A ULTIMATE")
-            return
-        
-        try:
-            prompts = get_current_prompts()
-            if prompts:
-                self.json_data = prompts
-                self.json_config = prompts.get("config", {})
-                n = len(prompts.get("escenas", []))
-                self.add_log(f"✅ JSON cargado desde módulo de Prompts: {n} escenas")
-                self.actualizar_coste()
-            else:
-                messagebox.showinfo("Info", "No hay prompts disponibles.\nGenera prompts primero en el módulo Prompts.")
-        except:
-            messagebox.showinfo("Info", "Error cargando prompts del módulo.")
     
     def crear_interfaz(self):
-        """Crea la interfaz visual moderna."""
+        """Crea la interfaz visual."""
         container = self.parent_frame if self.embedded else self.root
         
         main_frame = ctk.CTkScrollableFrame(
             container,
             fg_color=COLORS["bg_dark"],
-            scrollbar_button_color=COLORS["bg_hover"],
-            scrollbar_button_hover_color=COLORS["border_light"]
+            scrollbar_button_color=COLORS["bg_hover"]
         )
         main_frame.pack(fill="both", expand=True, padx=20, pady=20)
         
@@ -285,342 +229,355 @@ class GeneradorImagenesGUI:
         
         ctk.CTkLabel(
             header,
-            text="NanoBanana Pro / Flux - Replicate API",
+            text="GenAIPro (Google) • Replicate (Flux) • Exportar para Grok/VEO",
             font=FONTS["small"],
             text_color=COLORS["text_muted"]
         ).pack(anchor="w", pady=(5, 0))
         
         # ═══════════════════════════════════════════════════════════════
-        # CARD: CÓMO FUNCIONA
+        # TABS: API vs EXPORTAR
         # ═══════════════════════════════════════════════════════════════
-        card_info = CTkCard(main_frame, title="¿CÓMO FUNCIONA?", icon="💡")
-        card_info.pack(fill="x", pady=(0, 15))
+        tabs = ctk.CTkTabview(main_frame, fg_color=COLORS["bg_card"])
+        tabs.pack(fill="both", expand=True)
         
-        info_content = ctk.CTkFrame(card_info, fg_color="transparent")
-        info_content.pack(fill="x", padx=20, pady=(0, 15))
-        
-        StepIndicator(info_content, 1, "Carga el JSON", "De Prompts o selecciona archivo").pack(fill="x", pady=5)
-        StepIndicator(info_content, 2, "Configura API Key", "Obtén tu key en replicate.com").pack(fill="x", pady=5)
-        StepIndicator(info_content, 3, "Elige modelo", "Flux Schnell = rápido y barato").pack(fill="x", pady=5)
-        StepIndicator(info_content, 4, "Genera", "Las imágenes se guardan automáticamente").pack(fill="x", pady=5)
+        tab_api = tabs.add("🔌 Generar con API")
+        tab_export = tabs.add("📤 Exportar para Extensiones")
         
         # ═══════════════════════════════════════════════════════════════
-        # CARD: ARCHIVO JSON
+        # TAB 1: GENERAR CON API
         # ═══════════════════════════════════════════════════════════════
-        card_json = CTkCard(main_frame, title="ARCHIVO JSON", icon="📁")
-        card_json.pack(fill="x", pady=(0, 15))
+        self._crear_tab_api(tab_api)
         
-        json_content = ctk.CTkFrame(card_json, fg_color="transparent")
-        json_content.pack(fill="x", padx=20, pady=(0, 15))
+        # ═══════════════════════════════════════════════════════════════
+        # TAB 2: EXPORTAR PARA EXTENSIONES
+        # ═══════════════════════════════════════════════════════════════
+        self._crear_tab_export(tab_export)
+    
+    def _crear_tab_api(self, parent):
+        """Crea la pestaña de generación con API."""
+        # JSON
+        json_frame = ctk.CTkFrame(parent, fg_color=COLORS["bg_light"], corner_radius=12)
+        json_frame.pack(fill="x", padx=15, pady=(15, 10))
+        json_inner = ctk.CTkFrame(json_frame, fg_color="transparent")
+        json_inner.pack(fill="x", padx=15, pady=12)
         
-        json_row = ctk.CTkFrame(json_content, fg_color="transparent")
-        json_row.pack(fill="x")
+        ctk.CTkLabel(json_inner, text="📁 Archivo JSON de Prompts", font=FONTS["subtitle"], text_color=COLORS["cyan"]).pack(anchor="w")
+        
+        json_row = ctk.CTkFrame(json_inner, fg_color="transparent")
+        json_row.pack(fill="x", pady=(8, 0))
         
         if not STANDALONE:
             ctk.CTkButton(
-                json_row,
-                text="📥 Cargar de Prompts",
-                font=FONTS["small"],
-                fg_color=COLORS["cyan"],
-                hover_color="#00b8e6",
-                text_color=COLORS["bg_dark"],
-                corner_radius=8,
-                height=36,
-                command=self.cargar_json_de_modulo
+                json_row, text="📥 Cargar de Prompts", font=FONTS["small"],
+                fg_color=COLORS["cyan"], hover_color="#00b8e6", text_color=COLORS["bg_dark"],
+                height=36, command=self._cargar_json_de_modulo
             ).pack(side="left", padx=(0, 10))
         
         ctk.CTkEntry(
-            json_row,
-            textvariable=self.json_path,
-            height=36,
-            font=FONTS["small"],
-            fg_color=COLORS["bg_input"],
-            border_color=COLORS["border"],
-            corner_radius=8,
+            json_row, textvariable=self.json_path, height=36, font=FONTS["small"],
+            fg_color=COLORS["bg_input"], border_color=COLORS["border"], corner_radius=8,
             placeholder_text="Selecciona archivo JSON..."
         ).pack(side="left", fill="x", expand=True, padx=(0, 10))
         
         ctk.CTkButton(
-            json_row,
-            text="📄 Examinar",
-            font=FONTS["small"],
-            fg_color=COLORS["bg_light"],
-            hover_color=COLORS["bg_hover"],
-            corner_radius=8,
-            height=36,
-            command=self.seleccionar_json
+            json_row, text="📄 Examinar", font=FONTS["small"],
+            fg_color=COLORS["bg_hover"], hover_color=COLORS["border"],
+            height=36, command=self._seleccionar_json
         ).pack(side="right")
         
-        # ═══════════════════════════════════════════════════════════════
-        # CARD: API KEY
-        # ═══════════════════════════════════════════════════════════════
-        card_api = CTkCard(main_frame, title="REPLICATE API KEY", icon="🔑")
-        card_api.pack(fill="x", pady=(0, 15))
+        # API KEYS
+        keys_frame = ctk.CTkFrame(parent, fg_color=COLORS["bg_light"], corner_radius=12)
+        keys_frame.pack(fill="x", padx=15, pady=(0, 10))
+        keys_inner = ctk.CTkFrame(keys_frame, fg_color="transparent")
+        keys_inner.pack(fill="x", padx=15, pady=12)
         
-        api_content = ctk.CTkFrame(card_api, fg_color="transparent")
-        api_content.pack(fill="x", padx=20, pady=(0, 15))
+        ctk.CTkLabel(keys_inner, text="🔑 API Keys", font=FONTS["subtitle"], text_color=COLORS["yellow"]).pack(anchor="w")
         
-        api_row = ctk.CTkFrame(api_content, fg_color="transparent")
-        api_row.pack(fill="x")
-        
-        self.entry_key = ctk.CTkEntry(
-            api_row,
-            textvariable=self.api_key,
-            show="•",
-            height=36,
-            font=FONTS["small"],
-            fg_color=COLORS["bg_input"],
-            border_color=COLORS["border"],
-            corner_radius=8,
-            placeholder_text="Tu API key de Replicate..."
-        )
-        self.entry_key.pack(side="left", fill="x", expand=True, padx=(0, 10))
-        
-        ctk.CTkButton(
-            api_row,
-            text="👁 Mostrar",
-            font=FONTS["small"],
-            fg_color=COLORS["bg_light"],
-            hover_color=COLORS["bg_hover"],
-            corner_radius=8,
-            height=36,
-            width=90,
-            command=self.toggle_key
-        ).pack(side="right")
-        
-        ctk.CTkLabel(
-            api_content,
-            text="💡 Obtén tu API key gratis en replicate.com",
-            font=FONTS["tiny"],
-            text_color=COLORS["text_muted"]
-        ).pack(anchor="w", pady=(8, 0))
-        
-        # ═══════════════════════════════════════════════════════════════
-        # CARD: MODELO
-        # ═══════════════════════════════════════════════════════════════
-        card_modelo = CTkCard(main_frame, title="MODELO DE IA", icon="🤖")
-        card_modelo.pack(fill="x", pady=(0, 15))
-        
-        modelo_content = ctk.CTkFrame(card_modelo, fg_color="transparent")
-        modelo_content.pack(fill="x", padx=20, pady=(0, 15))
-        
-        # Grid 2x2 de modelos
-        models_grid = ctk.CTkFrame(modelo_content, fg_color="transparent")
-        models_grid.pack(fill="x")
-        models_grid.columnconfigure(0, weight=1)
-        models_grid.columnconfigure(1, weight=1)
-        
-        for i, (api_id, info) in enumerate(APIS_INFO.items()):
-            row = i // 2
-            col = i % 2
-            
-            ModelCard(
-                models_grid,
-                api_id,
-                info,
-                self.api_type,
-                self.actualizar_coste
-            ).grid(row=row, column=col, padx=5, pady=5, sticky="ew")
-        
-        # Coste estimado
-        self.lbl_coste = ctk.CTkLabel(
-            modelo_content,
-            text="💵 Selecciona un JSON para ver el coste estimado",
-            font=FONTS["body"],
-            text_color=COLORS["yellow"]
-        )
-        self.lbl_coste.pack(pady=(15, 0))
-        
-        # ═══════════════════════════════════════════════════════════════
-        # CARD: CONFIGURACIÓN
-        # ═══════════════════════════════════════════════════════════════
-        card_config = CTkCard(main_frame, title="CONFIGURACIÓN", icon="⚙️")
-        card_config.pack(fill="x", pady=(0, 15))
-        
-        config_content = ctk.CTkFrame(card_config, fg_color="transparent")
-        config_content.pack(fill="x", padx=20, pady=(0, 15))
-        
-        # Carpeta de salida
-        output_row = ctk.CTkFrame(config_content, fg_color="transparent")
-        output_row.pack(fill="x", pady=(0, 10))
-        
-        ctk.CTkLabel(output_row, text="Carpeta salida:", font=FONTS["body"], text_color=COLORS["text"]).pack(side="left")
-        
+        # GenAIPro key
+        key1_row = ctk.CTkFrame(keys_inner, fg_color="transparent")
+        key1_row.pack(fill="x", pady=(8, 5))
+        ctk.CTkLabel(key1_row, text="GenAIPro:", font=FONTS["body"], text_color=COLORS["text"], width=100).pack(side="left")
         ctk.CTkEntry(
-            output_row,
-            textvariable=self.output_folder,
-            height=36,
-            font=FONTS["small"],
-            fg_color=COLORS["bg_input"],
-            border_color=COLORS["border"],
-            corner_radius=8
+            key1_row, textvariable=self.genaipro_key, show="•", height=36, font=FONTS["small"],
+            fg_color=COLORS["bg_input"], border_color=COLORS["border"], corner_radius=8
+        ).pack(side="left", fill="x", expand=True, padx=(0, 10))
+        ctk.CTkButton(
+            key1_row, text="Test", font=FONTS["small"], width=60, height=36,
+            fg_color=COLORS["green"], hover_color="#16a34a",
+            command=self._test_genaipro
+        ).pack(side="right")
+        
+        # Replicate key
+        key2_row = ctk.CTkFrame(keys_inner, fg_color="transparent")
+        key2_row.pack(fill="x", pady=(0, 5))
+        ctk.CTkLabel(key2_row, text="Replicate:", font=FONTS["body"], text_color=COLORS["text"], width=100).pack(side="left")
+        ctk.CTkEntry(
+            key2_row, textvariable=self.replicate_key, show="•", height=36, font=FONTS["small"],
+            fg_color=COLORS["bg_input"], border_color=COLORS["border"], corner_radius=8
+        ).pack(side="left", fill="x", expand=True)
+        
+        # MODELO
+        model_frame = ctk.CTkFrame(parent, fg_color=COLORS["bg_light"], corner_radius=12)
+        model_frame.pack(fill="x", padx=15, pady=(0, 10))
+        model_inner = ctk.CTkFrame(model_frame, fg_color="transparent")
+        model_inner.pack(fill="x", padx=15, pady=12)
+        
+        ctk.CTkLabel(model_inner, text="🤖 Modelo/API", font=FONTS["subtitle"], text_color=COLORS["primary"]).pack(anchor="w")
+        
+        models_row = ctk.CTkFrame(model_inner, fg_color="transparent")
+        models_row.pack(fill="x", pady=(8, 0))
+        
+        for api_id, info in APIS_INFO.items():
+            ctk.CTkRadioButton(
+                models_row, text=info["nombre"], variable=self.api_type, value=api_id,
+                font=FONTS["body"], text_color=COLORS["text"],
+                fg_color=COLORS["primary"], hover_color=COLORS["primary_hover"]
+            ).pack(side="left", padx=(0, 20))
+        
+        # ASPECT RATIO
+        ratio_row = ctk.CTkFrame(model_inner, fg_color="transparent")
+        ratio_row.pack(fill="x", pady=(10, 0))
+        
+        ctk.CTkLabel(ratio_row, text="📐 Aspecto:", font=FONTS["body"], text_color=COLORS["text"]).pack(side="left")
+        
+        for ratio, data in ASPECT_RATIOS.items():
+            ctk.CTkRadioButton(
+                ratio_row, text=data["desc"], variable=self.aspect_ratio, value=ratio,
+                font=FONTS["small"], text_color=COLORS["text"],
+                fg_color=COLORS["secondary"], hover_color=COLORS["primary_hover"]
+            ).pack(side="left", padx=(15, 0))
+        
+        # CONFIGURACIÓN
+        config_frame = ctk.CTkFrame(parent, fg_color=COLORS["bg_light"], corner_radius=12)
+        config_frame.pack(fill="x", padx=15, pady=(0, 10))
+        config_inner = ctk.CTkFrame(config_frame, fg_color="transparent")
+        config_inner.pack(fill="x", padx=15, pady=12)
+        
+        ctk.CTkLabel(config_inner, text="⚙️ Configuración", font=FONTS["subtitle"], text_color=COLORS["orange"]).pack(anchor="w")
+        
+        # Carpeta salida
+        out_row = ctk.CTkFrame(config_inner, fg_color="transparent")
+        out_row.pack(fill="x", pady=(8, 5))
+        ctk.CTkLabel(out_row, text="Carpeta salida:", font=FONTS["body"], text_color=COLORS["text"]).pack(side="left")
+        ctk.CTkEntry(
+            out_row, textvariable=self.output_folder, height=36, font=FONTS["small"],
+            fg_color=COLORS["bg_input"], border_color=COLORS["border"], corner_radius=8
         ).pack(side="left", fill="x", expand=True, padx=10)
-        
         ctk.CTkButton(
-            output_row,
-            text="📂 Examinar",
-            font=FONTS["small"],
-            fg_color=COLORS["bg_light"],
-            hover_color=COLORS["bg_hover"],
-            corner_radius=8,
-            height=36,
-            command=self.seleccionar_carpeta
+            out_row, text="📂", font=FONTS["body"], width=40, height=36,
+            fg_color=COLORS["bg_hover"], hover_color=COLORS["border"],
+            command=self._seleccionar_carpeta
         ).pack(side="right")
         
-        # Rango de escenas
-        range_row = ctk.CTkFrame(config_content, fg_color="transparent")
-        range_row.pack(fill="x", pady=(0, 10))
+        # Rango
+        range_row = ctk.CTkFrame(config_inner, fg_color="transparent")
+        range_row.pack(fill="x", pady=(0, 5))
         
-        ctk.CTkLabel(range_row, text="Desde escena:", font=FONTS["body"], text_color=COLORS["text"]).pack(side="left")
+        ctk.CTkLabel(range_row, text="Desde:", font=FONTS["body"], text_color=COLORS["text"]).pack(side="left")
+        ctk.CTkEntry(range_row, textvariable=self.start_from, width=60, height=36, fg_color=COLORS["bg_input"], border_color=COLORS["border"]).pack(side="left", padx=5)
         
-        ctk.CTkEntry(
-            range_row,
-            textvariable=self.start_from,
-            width=60,
-            height=36,
-            font=FONTS["small"],
-            fg_color=COLORS["bg_input"],
-            border_color=COLORS["border"],
-            corner_radius=8
-        ).pack(side="left", padx=(5, 20))
-        
-        ctk.CTkLabel(range_row, text="Hasta:", font=FONTS["body"], text_color=COLORS["text"]).pack(side="left")
-        
-        ctk.CTkEntry(
-            range_row,
-            textvariable=self.end_at,
-            width=60,
-            height=36,
-            font=FONTS["small"],
-            fg_color=COLORS["bg_input"],
-            border_color=COLORS["border"],
-            corner_radius=8,
-            placeholder_text="todas"
-        ).pack(side="left", padx=(5, 20))
-        
-        ctk.CTkLabel(range_row, text="Padding:", font=FONTS["body"], text_color=COLORS["text"]).pack(side="left")
-        
-        ctk.CTkEntry(
-            range_row,
-            textvariable=self.padding,
-            width=50,
-            height=36,
-            font=FONTS["small"],
-            fg_color=COLORS["bg_input"],
-            border_color=COLORS["border"],
-            corner_radius=8
-        ).pack(side="left", padx=(5, 0))
-        
-        ctk.CTkLabel(range_row, text="(3=001.png)", font=FONTS["tiny"], text_color=COLORS["text_muted"]).pack(side="left", padx=5)
-        
-        # Opciones
-        opts_row = ctk.CTkFrame(config_content, fg_color="transparent")
-        opts_row.pack(fill="x")
+        ctk.CTkLabel(range_row, text="Hasta:", font=FONTS["body"], text_color=COLORS["text"]).pack(side="left", padx=(15, 0))
+        ctk.CTkEntry(range_row, textvariable=self.end_at, width=60, height=36, fg_color=COLORS["bg_input"], border_color=COLORS["border"], placeholder_text="fin").pack(side="left", padx=5)
         
         ctk.CTkCheckBox(
-            opts_row,
-            text="Saltar imágenes existentes",
-            variable=self.skip_existing,
-            font=FONTS["body"],
-            text_color=COLORS["text"],
-            fg_color=COLORS["primary"],
-            hover_color=COLORS["primary_hover"],
-            border_color=COLORS["border_light"]
-        ).pack(side="left")
+            range_row, text="Saltar existentes", variable=self.skip_existing,
+            font=FONTS["body"], text_color=COLORS["text"],
+            fg_color=COLORS["primary"], hover_color=COLORS["primary_hover"]
+        ).pack(side="left", padx=(20, 0))
         
-        # ═══════════════════════════════════════════════════════════════
-        # CARD: PROGRESO Y LOG
-        # ═══════════════════════════════════════════════════════════════
-        card_progress = CTkCard(main_frame, title="PROGRESO", icon="📊")
-        card_progress.pack(fill="x", pady=(0, 15))
+        # PROGRESO
+        progress_frame = ctk.CTkFrame(parent, fg_color=COLORS["bg_light"], corner_radius=12)
+        progress_frame.pack(fill="x", padx=15, pady=(0, 10))
+        progress_inner = ctk.CTkFrame(progress_frame, fg_color="transparent")
+        progress_inner.pack(fill="x", padx=15, pady=12)
         
-        progress_content = ctk.CTkFrame(card_progress, fg_color="transparent")
-        progress_content.pack(fill="x", padx=20, pady=(0, 15))
+        ctk.CTkLabel(progress_inner, text="📊 Progreso", font=FONTS["subtitle"], text_color=COLORS["green"]).pack(anchor="w")
         
-        self.progress = ctk.CTkProgressBar(
-            progress_content,
-            height=12,
-            corner_radius=6,
-            fg_color=COLORS["bg_input"],
-            progress_color=COLORS["cyan"]
-        )
-        self.progress.pack(fill="x", pady=(0, 10))
+        self.progress = ctk.CTkProgressBar(progress_inner, height=12, corner_radius=6, fg_color=COLORS["bg_input"], progress_color=COLORS["cyan"])
+        self.progress.pack(fill="x", pady=(8, 5))
         self.progress.set(0)
         
-        self.lbl_progreso = ctk.CTkLabel(
-            progress_content,
-            text="✨ Listo para generar",
-            font=FONTS["body"],
-            text_color=COLORS["green"]
-        )
+        self.lbl_progreso = ctk.CTkLabel(progress_inner, text="✨ Listo para generar", font=FONTS["body"], text_color=COLORS["green"])
         self.lbl_progreso.pack(anchor="w")
         
         # Log
-        log_frame = ctk.CTkFrame(
-            progress_content,
-            fg_color=COLORS["bg_input"],
-            corner_radius=10,
-            border_width=1,
-            border_color=COLORS["border"]
-        )
-        log_frame.pack(fill="x", pady=(10, 0))
-        
         self.log_text = tk.Text(
-            log_frame,
-            height=8,
-            bg=COLORS["bg_input"],
-            fg=COLORS["text"],
-            font=("Consolas", 10),
-            borderwidth=0,
-            highlightthickness=0,
-            wrap="word"
+            progress_inner, height=6, bg=COLORS["bg_input"], fg=COLORS["text"],
+            font=("Consolas", 10), borderwidth=0, highlightthickness=0, wrap="word"
         )
-        self.log_text.pack(fill="both", expand=True, padx=10, pady=10)
-        self.log_text.insert("end", "🖼️ Generador de Imágenes listo\n")
+        self.log_text.pack(fill="x", pady=(10, 0))
+        self.log_text.insert("end", "🖼️ Generador listo\n")
         self.log_text.config(state="disabled")
         
-        # ═══════════════════════════════════════════════════════════════
         # BOTONES
-        # ═══════════════════════════════════════════════════════════════
-        btn_frame = ctk.CTkFrame(main_frame, fg_color="transparent")
-        btn_frame.pack(fill="x", pady=(5, 10))
+        btn_frame = ctk.CTkFrame(parent, fg_color="transparent")
+        btn_frame.pack(fill="x", padx=15, pady=(5, 15))
         
         self.btn_iniciar = ctk.CTkButton(
-            btn_frame,
-            text="▶  INICIAR GENERACIÓN",
-            font=("Segoe UI", 14, "bold"),
-            fg_color=COLORS["green"],
-            hover_color="#16a34a",
-            corner_radius=12,
-            height=50,
-            command=self.iniciar_generacion
+            btn_frame, text="▶  INICIAR GENERACIÓN", font=("Segoe UI", 14, "bold"),
+            fg_color=COLORS["green"], hover_color="#16a34a", height=50, corner_radius=12,
+            command=self._iniciar_generacion
         )
         self.btn_iniciar.pack(side="left", fill="x", expand=True, padx=(0, 10))
         
         self.btn_detener = ctk.CTkButton(
-            btn_frame,
-            text="⏹ Detener",
-            font=FONTS["body"],
-            fg_color=COLORS["red"],
-            hover_color="#dc2626",
-            corner_radius=12,
-            height=50,
-            width=120,
-            state="disabled",
-            command=self.detener_generacion
+            btn_frame, text="⏹ Detener", font=FONTS["body"],
+            fg_color=COLORS["red"], hover_color="#dc2626", height=50, width=120,
+            corner_radius=12, state="disabled", command=self._detener_generacion
         )
         self.btn_detener.pack(side="right")
     
+    def _crear_tab_export(self, parent):
+        """Crea la pestaña de exportar para extensiones."""
+        # Info
+        info_frame = ctk.CTkFrame(parent, fg_color="#1e3a5f", corner_radius=12)
+        info_frame.pack(fill="x", padx=15, pady=15)
+        info_inner = ctk.CTkFrame(info_frame, fg_color="transparent")
+        info_inner.pack(fill="x", padx=15, pady=12)
+        
+        ctk.CTkLabel(
+            info_inner,
+            text="📤 Exportar Prompts para Extensiones de Automatización",
+            font=FONTS["subtitle"],
+            text_color=COLORS["cyan"]
+        ).pack(anchor="w")
+        
+        ctk.CTkLabel(
+            info_inner,
+            text="""Exporta los prompts en formato .txt para usar con:
+
+• Grok Automation (Chrome Extension) → grok.com/imagine
+• VEO Automation (Chrome Extension) → Google VEO3
+
+Las extensiones automatizan: pegar prompt → generar → descargar
+¡Gratis y sin límites de API!""",
+            font=FONTS["body"],
+            text_color=COLORS["text_secondary"],
+            justify="left"
+        ).pack(anchor="w", pady=(8, 0))
+        
+        # Links
+        links_frame = ctk.CTkFrame(parent, fg_color=COLORS["bg_light"], corner_radius=12)
+        links_frame.pack(fill="x", padx=15, pady=(0, 15))
+        links_inner = ctk.CTkFrame(links_frame, fg_color="transparent")
+        links_inner.pack(fill="x", padx=15, pady=12)
+        
+        ctk.CTkLabel(links_inner, text="🔗 Instalar Extensiones:", font=FONTS["subtitle"], text_color=COLORS["yellow"]).pack(anchor="w")
+        
+        ctk.CTkLabel(
+            links_inner,
+            text="Grok: chrome.google.com/webstore → buscar 'Grok Automation'\nVEO: chrome.google.com/webstore → buscar 'VEO Automation'",
+            font=FONTS["small"],
+            text_color=COLORS["text_muted"],
+            justify="left"
+        ).pack(anchor="w", pady=(5, 0))
+        
+        # JSON source
+        json_frame = ctk.CTkFrame(parent, fg_color=COLORS["bg_light"], corner_radius=12)
+        json_frame.pack(fill="x", padx=15, pady=(0, 15))
+        json_inner = ctk.CTkFrame(json_frame, fg_color="transparent")
+        json_inner.pack(fill="x", padx=15, pady=12)
+        
+        ctk.CTkLabel(json_inner, text="📁 Fuente de Prompts", font=FONTS["subtitle"], text_color=COLORS["primary"]).pack(anchor="w")
+        
+        json_row = ctk.CTkFrame(json_inner, fg_color="transparent")
+        json_row.pack(fill="x", pady=(8, 0))
+        
+        if not STANDALONE:
+            ctk.CTkButton(
+                json_row, text="📥 Cargar de Prompts", font=FONTS["small"],
+                fg_color=COLORS["cyan"], hover_color="#00b8e6", text_color=COLORS["bg_dark"],
+                height=36, command=self._cargar_json_de_modulo
+            ).pack(side="left", padx=(0, 10))
+        
+        ctk.CTkButton(
+            json_row, text="📄 Cargar JSON", font=FONTS["small"],
+            fg_color=COLORS["bg_hover"], hover_color=COLORS["border"],
+            height=36, command=self._seleccionar_json
+        ).pack(side="left")
+        
+        self.export_status = ctk.CTkLabel(
+            json_inner, text="⏳ Carga un JSON para exportar", font=FONTS["body"], text_color=COLORS["text_muted"]
+        )
+        self.export_status.pack(anchor="w", pady=(10, 0))
+        
+        # Opciones de exportación
+        opts_frame = ctk.CTkFrame(parent, fg_color=COLORS["bg_light"], corner_radius=12)
+        opts_frame.pack(fill="x", padx=15, pady=(0, 15))
+        opts_inner = ctk.CTkFrame(opts_frame, fg_color="transparent")
+        opts_inner.pack(fill="x", padx=15, pady=12)
+        
+        ctk.CTkLabel(opts_inner, text="⚙️ Formato de Exportación", font=FONTS["subtitle"], text_color=COLORS["orange"]).pack(anchor="w")
+        
+        self.export_format = tk.StringVar(value="grok")
+        
+        formats_row = ctk.CTkFrame(opts_inner, fg_color="transparent")
+        formats_row.pack(fill="x", pady=(8, 0))
+        
+        ctk.CTkRadioButton(
+            formats_row, text="🤖 Grok (un prompt por línea, separados por línea vacía)",
+            variable=self.export_format, value="grok",
+            font=FONTS["body"], text_color=COLORS["text"],
+            fg_color=COLORS["primary"]
+        ).pack(anchor="w", pady=3)
+        
+        ctk.CTkRadioButton(
+            formats_row, text="🎬 VEO (mismo formato, compatible)",
+            variable=self.export_format, value="veo",
+            font=FONTS["body"], text_color=COLORS["text"],
+            fg_color=COLORS["primary"]
+        ).pack(anchor="w", pady=3)
+        
+        # Botones de exportación
+        export_btns = ctk.CTkFrame(parent, fg_color="transparent")
+        export_btns.pack(fill="x", padx=15, pady=(0, 15))
+        
+        ctk.CTkButton(
+            export_btns,
+            text="📤  EXPORTAR PROMPTS (.txt)",
+            font=("Segoe UI", 14, "bold"),
+            fg_color=COLORS["primary"],
+            hover_color=COLORS["primary_hover"],
+            height=50,
+            corner_radius=12,
+            command=self._exportar_prompts
+        ).pack(fill="x", pady=(0, 10))
+        
+        ctk.CTkButton(
+            export_btns,
+            text="📋  COPIAR AL PORTAPAPELES",
+            font=FONTS["body"],
+            fg_color=COLORS["secondary"],
+            hover_color=COLORS["primary"],
+            height=40,
+            corner_radius=10,
+            command=self._copiar_prompts
+        ).pack(fill="x")
+        
+        # Preview
+        preview_frame = ctk.CTkFrame(parent, fg_color=COLORS["bg_light"], corner_radius=12)
+        preview_frame.pack(fill="both", expand=True, padx=15, pady=(0, 15))
+        preview_inner = ctk.CTkFrame(preview_frame, fg_color="transparent")
+        preview_inner.pack(fill="both", expand=True, padx=15, pady=12)
+        
+        ctk.CTkLabel(preview_inner, text="👁️ Vista Previa", font=FONTS["subtitle"], text_color=COLORS["green"]).pack(anchor="w")
+        
+        self.preview_text = ctk.CTkTextbox(
+            preview_inner, height=200, font=("Consolas", 11),
+            fg_color=COLORS["bg_input"], border_color=COLORS["border"],
+            border_width=1, corner_radius=8
+        )
+        self.preview_text.pack(fill="both", expand=True, pady=(8, 0))
+        self.preview_text.insert("1.0", "Los prompts aparecerán aquí al cargar un JSON...")
+
     # ═══════════════════════════════════════════════════════════════════════════
-    # MÉTODOS DE UI
+    # MÉTODOS
     # ═══════════════════════════════════════════════════════════════════════════
     
     def add_log(self, msg):
-        """Añade mensaje al log."""
         self.log_queue.put(msg)
     
     def check_logs(self):
-        """Procesa cola de logs."""
         while not self.log_queue.empty():
             msg = self.log_queue.get()
             timestamp = datetime.now().strftime("%H:%M:%S")
@@ -628,88 +585,185 @@ class GeneradorImagenesGUI:
             self.log_text.insert("end", f"[{timestamp}] {msg}\n")
             self.log_text.see("end")
             self.log_text.config(state="disabled")
-        
         self.root.after(100, self.check_logs)
     
-    def toggle_key(self):
-        self.key_visible = not self.key_visible
-        self.entry_key.configure(show="" if self.key_visible else "•")
+    def _cargar_json_de_modulo(self):
+        if STANDALONE:
+            messagebox.showinfo("Info", "Solo disponible en STUD.I.A ULTIMATE")
+            return
+        try:
+            prompts = get_current_prompts()
+            if prompts:
+                self.json_data = prompts
+                n = len(prompts.get("escenas", []))
+                self.add_log(f"✅ JSON cargado: {n} escenas")
+                self._actualizar_preview()
+                if hasattr(self, 'export_status'):
+                    self.export_status.configure(text=f"✅ {n} prompts cargados")
+            else:
+                messagebox.showinfo("Info", "No hay prompts. Genera primero en el módulo Prompts.")
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
     
-    def seleccionar_json(self):
+    def _seleccionar_json(self):
         filepath = filedialog.askopenfilename(
-            title="Seleccionar archivo JSON",
-            filetypes=[("JSON files", "*.json"), ("All files", "*.*")]
+            title="Seleccionar JSON",
+            filetypes=[("JSON", "*.json"), ("Todos", "*.*")]
         )
         if filepath:
             self.json_path.set(filepath)
             self.output_folder.set(str(Path(filepath).parent / "imagenes_generadas"))
-            self.cargar_json(filepath)
+            self._cargar_json(filepath)
     
-    def cargar_json(self, filepath):
+    def _cargar_json(self, filepath):
         try:
             with open(filepath, 'r', encoding='utf-8') as f:
                 self.json_data = json.load(f)
-            self.json_config = self.json_data.get("config", {})
             n = len(self.json_data.get("escenas", self.json_data.get("scenes", [])))
             self.add_log(f"✅ JSON cargado: {n} escenas")
-            self.actualizar_coste()
+            self._actualizar_preview()
+            if hasattr(self, 'export_status'):
+                self.export_status.configure(text=f"✅ {n} prompts cargados")
         except Exception as e:
-            self.add_log(f"❌ Error cargando JSON: {e}")
-            messagebox.showerror("Error", f"Error cargando JSON:\n{e}")
+            self.add_log(f"❌ Error: {e}")
     
-    def seleccionar_carpeta(self):
-        folder = filedialog.askdirectory(title="Seleccionar carpeta de salida")
-        if folder:
-            self.output_folder.set(folder)
-    
-    def actualizar_coste(self):
+    def _actualizar_preview(self):
+        """Actualiza la vista previa de prompts."""
         if not self.json_data:
-            self.lbl_coste.configure(text="💵 Selecciona un JSON para ver el coste estimado")
             return
         
         escenas = self.json_data.get("escenas", self.json_data.get("scenes", []))
-        num_imgs = len(escenas)
+        prompts = []
         
-        api_info = APIS_INFO.get(self.api_type.get(), {})
-        precio = api_info.get("precio", 0.15)
-        total_usd = num_imgs * precio
-        total_eur = total_usd * 0.92
+        for i, escena in enumerate(escenas[:10], 1):  # Max 10 para preview
+            prompt = escena.get("prompt_en", escena.get("prompt", ""))
+            if prompt:
+                prompts.append(f"--- Escena {i} ---\n{prompt}")
         
-        self.lbl_coste.configure(
-            text=f"💵 {num_imgs} imágenes × ${precio:.3f} = ${total_usd:.2f} USD (~{total_eur:.2f} EUR)"
-        )
+        if len(escenas) > 10:
+            prompts.append(f"\n... y {len(escenas) - 10} prompts más")
+        
+        self.preview_text.delete("1.0", "end")
+        self.preview_text.insert("1.0", "\n\n".join(prompts))
     
-    # ═══════════════════════════════════════════════════════════════════════════
-    # LÓGICA DE GENERACIÓN (SIN CAMBIOS - PARTE TÉCNICA INTACTA)
-    # ═══════════════════════════════════════════════════════════════════════════
+    def _seleccionar_carpeta(self):
+        folder = filedialog.askdirectory(title="Carpeta de salida")
+        if folder:
+            self.output_folder.set(folder)
     
-    def iniciar_generacion(self):
-        if not self.json_data:
-            messagebox.showwarning("Aviso", "Primero carga un archivo JSON")
+    def _test_genaipro(self):
+        """Test conexión GenAIPro."""
+        key = self.genaipro_key.get().strip()
+        if not key:
+            messagebox.showwarning("Aviso", "Introduce la API key de GenAIPro")
             return
         
-        if not self.api_key.get().strip():
-            messagebox.showwarning("Aviso", "Introduce tu API key de Replicate")
+        try:
+            r = requests.get(
+                f"{GENAIPRO_BASE_URL}/veo/me",
+                headers={"Authorization": f"Bearer {key}"},
+                timeout=10
+            )
+            if r.status_code == 200:
+                data = r.json()
+                credits = data.get('available_quota', '?')
+                total = data.get('total_quota', '?')
+                messagebox.showinfo("✅ Conexión OK", f"Créditos: {credits}/{total}")
+                self._save_keys()
+            else:
+                messagebox.showerror("Error", f"Error {r.status_code}")
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
+    
+    def _exportar_prompts(self):
+        """Exporta prompts a archivo .txt."""
+        if not self.json_data:
+            messagebox.showwarning("Aviso", "Primero carga un JSON")
+            return
+        
+        escenas = self.json_data.get("escenas", self.json_data.get("scenes", []))
+        if not escenas:
+            messagebox.showwarning("Aviso", "No hay prompts en el JSON")
+            return
+        
+        # Construir contenido
+        prompts = []
+        for escena in escenas:
+            prompt = escena.get("prompt_en", escena.get("prompt", ""))
+            if prompt:
+                prompts.append(prompt)
+        
+        # Formato: un prompt por bloque, separados por línea vacía
+        content = "\n\n".join(prompts)
+        
+        # Guardar
+        filepath = filedialog.asksaveasfilename(
+            title="Guardar prompts",
+            defaultextension=".txt",
+            filetypes=[("Text", "*.txt")],
+            initialfile=f"prompts_{self.export_format.get()}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
+        )
+        
+        if filepath:
+            with open(filepath, 'w', encoding='utf-8') as f:
+                f.write(content)
+            messagebox.showinfo("✅ Exportado", f"Guardado: {filepath}\n\n{len(prompts)} prompts listos para importar en la extensión.")
+    
+    def _copiar_prompts(self):
+        """Copia prompts al portapapeles."""
+        if not self.json_data:
+            messagebox.showwarning("Aviso", "Primero carga un JSON")
+            return
+        
+        escenas = self.json_data.get("escenas", self.json_data.get("scenes", []))
+        prompts = []
+        for escena in escenas:
+            prompt = escena.get("prompt_en", escena.get("prompt", ""))
+            if prompt:
+                prompts.append(prompt)
+        
+        content = "\n\n".join(prompts)
+        
+        self.root.clipboard_clear()
+        self.root.clipboard_append(content)
+        messagebox.showinfo("✅ Copiado", f"{len(prompts)} prompts copiados al portapapeles.\n\nPégalos en la extensión Grok/VEO Automation.")
+    
+    def _iniciar_generacion(self):
+        """Inicia generación con API."""
+        if not self.json_data:
+            messagebox.showwarning("Aviso", "Primero carga un JSON")
+            return
+        
+        api_type = self.api_type.get()
+        
+        if api_type == "genaipro" and not self.genaipro_key.get().strip():
+            messagebox.showwarning("Aviso", "Introduce la API key de GenAIPro")
+            return
+        
+        if api_type in ["flux-schnell", "flux-dev"] and not self.replicate_key.get().strip():
+            messagebox.showwarning("Aviso", "Introduce la API key de Replicate")
             return
         
         if not self.output_folder.get().strip():
-            messagebox.showwarning("Aviso", "Selecciona una carpeta de salida")
+            messagebox.showwarning("Aviso", "Selecciona carpeta de salida")
             return
+        
+        self._save_keys()
         
         self.running = True
         self.stop_requested = False
         self.btn_iniciar.configure(state="disabled", text="⏳ Generando...")
         self.btn_detener.configure(state="normal")
         
-        thread = threading.Thread(target=self._generar_imagenes)
-        thread.daemon = True
+        thread = threading.Thread(target=self._generar_imagenes_thread, daemon=True)
         thread.start()
     
-    def detener_generacion(self):
+    def _detener_generacion(self):
         self.stop_requested = True
-        self.add_log("⏹ Deteniendo generación...")
+        self.add_log("⏹ Deteniendo...")
     
-    def _generar_imagenes(self):
+    def _generar_imagenes_thread(self):
+        """Thread de generación."""
         try:
             escenas = self.json_data.get("escenas", self.json_data.get("scenes", []))
             output_dir = Path(self.output_folder.get())
@@ -720,10 +774,9 @@ class GeneradorImagenesGUI:
             escenas_filtradas = escenas[start:end]
             
             total = len(escenas_filtradas)
-            api_info = APIS_INFO.get(self.api_type.get(), {})
-            model = api_info.get("model", "google/nano-banana-pro")
+            api_type = self.api_type.get()
             
-            self.add_log(f"🚀 Iniciando generación de {total} imágenes con {api_info['nombre']}")
+            self.add_log(f"🚀 Generando {total} imágenes con {api_type}")
             self.stats = {"generadas": 0, "saltadas": 0, "errores": 0}
             
             for i, escena in enumerate(escenas_filtradas):
@@ -731,68 +784,109 @@ class GeneradorImagenesGUI:
                     break
                 
                 idx = start + i + 1
-                padding = self.padding.get()
-                filename = f"{str(idx).zfill(padding)}.png" if padding > 0 else f"{idx}.png"
+                filename = f"{str(idx).zfill(self.padding.get())}.png"
                 filepath = output_dir / filename
                 
                 if self.skip_existing.get() and filepath.exists():
                     self.stats["saltadas"] += 1
-                    self.add_log(f"⏭ Escena {idx}: ya existe, saltando")
                     continue
                 
                 prompt = escena.get("prompt_en", escena.get("prompt", ""))
                 if not prompt:
                     self.stats["errores"] += 1
-                    self.add_log(f"⚠️ Escena {idx}: sin prompt")
                     continue
                 
                 self.lbl_progreso.configure(text=f"Generando {idx}/{start + total}...")
                 self.progress.set((i + 1) / total)
-                self.root.update_idletasks()
                 
                 try:
-                    image_url = self._llamar_api(prompt, model)
+                    if api_type == "genaipro":
+                        image_url = self._generar_genaipro(prompt)
+                    else:
+                        image_url = self._generar_replicate(prompt, api_type)
+                    
                     if image_url:
                         self._descargar_imagen(image_url, filepath)
                         self.stats["generadas"] += 1
-                        self.add_log(f"✅ Escena {idx}: {filename}")
+                        self.add_log(f"✅ {idx}: {filename}")
                     else:
                         self.stats["errores"] += 1
-                        self.add_log(f"❌ Escena {idx}: error en API")
+                        self.add_log(f"❌ {idx}: sin URL")
+                        
                 except Exception as e:
                     self.stats["errores"] += 1
-                    self.add_log(f"❌ Escena {idx}: {str(e)[:50]}")
+                    self.add_log(f"❌ {idx}: {str(e)[:50]}")
                 
-                time.sleep(0.5)
+                time.sleep(1)
             
-            self.add_log("═" * 40)
+            self.add_log("═" * 30)
             self.add_log(f"✅ Generadas: {self.stats['generadas']}")
             self.add_log(f"⏭ Saltadas: {self.stats['saltadas']}")
             self.add_log(f"❌ Errores: {self.stats['errores']}")
-            self.add_log(f"📁 Carpeta: {output_dir}")
             self.lbl_progreso.configure(text="✅ Completado")
             
         except Exception as e:
-            self.add_log(f"❌ Error general: {e}")
+            self.add_log(f"❌ Error: {e}")
         finally:
             self.running = False
             self.root.after(0, lambda: self.btn_iniciar.configure(state="normal", text="▶  INICIAR GENERACIÓN"))
             self.root.after(0, lambda: self.btn_detener.configure(state="disabled"))
     
-    def _llamar_api(self, prompt, model):
-        """Llama a Replicate API."""
+    def _generar_genaipro(self, prompt):
+        """Genera imagen con GenAIPro API."""
+        key = self.genaipro_key.get().strip()
+        aspect = ASPECT_RATIOS[self.aspect_ratio.get()]["genaipro"]
+        
+        response = requests.post(
+            f"{GENAIPRO_BASE_URL}/veo/create-image",
+            headers={"Authorization": f"Bearer {key}"},
+            data={
+                "prompt": prompt[:1000],
+                "aspect_ratio": aspect,
+                "number_of_images": "1"
+            },
+            timeout=180
+        )
+        
+        # Parsear respuesta streaming
+        for line in response.text.split('\n'):
+            if 'file_urls' in line and 'data:' in line:
+                try:
+                    data = json.loads(line.split('data:')[1])
+                    if data.get('file_urls'):
+                        return data['file_urls'][0]
+                except:
+                    pass
+            if 'error' in line and 'data:' in line:
+                try:
+                    data = json.loads(line.split('data:')[1])
+                    raise Exception(data.get('error', 'Error desconocido'))
+                except json.JSONDecodeError:
+                    pass
+        
+        return None
+    
+    def _generar_replicate(self, prompt, model_id):
+        """Genera imagen con Replicate API."""
+        key = self.replicate_key.get().strip()
+        model = APIS_INFO[model_id]["model"]
+        
         headers = {
-            "Authorization": f"Token {self.api_key.get().strip()}",
+            "Authorization": f"Token {key}",
             "Content-Type": "application/json"
         }
         
         response = requests.post(
-            "https://api.replicate.com/v1/predictions",
+            f"{REPLICATE_BASE_URL}/predictions",
             headers=headers,
             json={
                 "version": model,
-                "input": {"prompt": prompt}
-            }
+                "input": {
+                    "prompt": prompt,
+                    "aspect_ratio": self.aspect_ratio.get()
+                }
+            },
+            timeout=30
         )
         
         if response.status_code != 201:
@@ -801,11 +895,12 @@ class GeneradorImagenesGUI:
         prediction = response.json()
         prediction_id = prediction.get("id")
         
+        # Poll for result
         for _ in range(60):
             time.sleep(2)
             
             status_response = requests.get(
-                f"https://api.replicate.com/v1/predictions/{prediction_id}",
+                f"{REPLICATE_BASE_URL}/predictions/{prediction_id}",
                 headers=headers
             )
             
@@ -820,11 +915,11 @@ class GeneradorImagenesGUI:
             elif status == "failed":
                 raise Exception(result.get("error", "Generation failed"))
         
-        raise Exception("Timeout waiting for image")
+        raise Exception("Timeout")
     
     def _descargar_imagen(self, url, filepath):
-        """Descarga una imagen desde URL."""
-        response = requests.get(url)
+        """Descarga imagen desde URL."""
+        response = requests.get(url, timeout=60)
         if response.status_code == 200:
             with open(filepath, 'wb') as f:
                 f.write(response.content)
@@ -840,7 +935,7 @@ def main():
     ctk.set_appearance_mode("dark")
     root = ctk.CTk()
     root.title("🖼️ Generador de Imágenes - STUD.I.A")
-    root.geometry("900x850")
+    root.geometry("950x900")
     root.configure(fg_color=COLORS["bg_dark"])
     GeneradorImagenesGUI(root, embedded=False)
     root.mainloop()

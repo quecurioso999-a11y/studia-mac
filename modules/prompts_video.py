@@ -195,6 +195,7 @@ ESTILOS_CUENTOS = {
 }
 
 ESTILOS_ANIMACION = {
+    "3d_cinematic": "Stylized 3D CGI animation, semi-realistic character proportions with artistic stylization, mature sophisticated character designs, dramatic cinematic lighting with volumetric god rays, rich color palette with deep shadows, detailed skin with subtle subsurface scattering, expressive eyes with realistic reflections, fluid natural motion, atmospheric depth of field, film-quality rendering, professional studio animation aesthetic",
     "dreamworks": "DreamWorks animation style, expressive characters, cinematic lighting, detailed environments",
     "cartoon_network": "Cartoon Network style, bold shapes, vibrant colors, expressive animation",
     "nickelodeon": "Nickelodeon cartoon style, quirky characters, bright colors, comedic expressions",
@@ -276,6 +277,97 @@ VEO_CENSORED_NAMES = [
     "arnold schwarzenegger", "schwarzenegger", "tom cruise",
     "rocky balboa", "rambo", "terminator", "iron man", "tony stark",
 ]
+
+# ============================================================================
+# CONTEXTO DE UNIVERSOS/IPs - Información detallada para análisis
+# ============================================================================
+
+IP_UNIVERSE_CONTEXT = {
+    "naruto": """UNIVERSO: Naruto (Masashi Kishimoto)
+CONTEXTO: Mundo ninja con aldeas ocultas, chakra como energía vital, jutsus (técnicas ninja).
+
+PERSONAJES PRINCIPALES Y SUS CARACTERÍSTICAS VISUALES:
+- Naruto Uzumaki: Cabello rubio puntiagudo, ojos azules, marcas de bigotes en mejillas (3 líneas a cada lado), jinchuriki del Kyubi (Zorro de Nueve Colas). Hijo de Minato Namikaze (4º Hokage, cabello rubio) y Kushina Uzumaki (cabello rojo largo). Suele vestir naranja.
+- Sasuke Uchiha: Cabello negro azulado, ojos negros (Sharingan cuando se activa - rojo con tomoes), piel pálida, expresión seria. Clan Uchiha.
+- Sakura Haruno: Cabello rosa, ojos verdes, frente amplia. Ninja médico.
+- Kakashi Hatake: Cabello gris/plateado puntiagudo, máscara cubriendo boca y nariz, banda ninja cubriendo ojo izquierdo (Sharingan oculto).
+- Iruka Umino: Cabello marrón en cola de caballo, cicatriz horizontal en nariz, expresión amable.
+- Hokage: Líder de Konoha, usa sombrero triangular rojo/blanco con kanji de "fuego".
+
+LUGARES CARACTERÍSTICOS:
+- Konoha (Aldea Oculta de la Hoja): Arquitectura japonesa tradicional, montaña con rostros de Hokages tallados, bosques densos.
+- Academia Ninja: Edificio escolar japonés, patio con columpios.
+- Campo de entrenamiento: Bosques con postes de madera para práctica.
+
+ESTILO VISUAL: Anime japonés, líneas definidas, ojos expresivos grandes.""",
+
+    "dragon_ball": """UNIVERSO: Dragon Ball (Akira Toriyama)
+CONTEXTO: Mundo de artes marciales, transformaciones de poder, esferas del dragón que conceden deseos.
+
+PERSONAJES PRINCIPALES Y SUS CARACTERÍSTICAS VISUALES:
+- Goku: Cabello negro puntiagudo (dorado en Super Saiyan), gi naranja con kanji, cola de mono (de niño), expresión inocente/determinada. Saiyan criado en la Tierra.
+- Vegeta: Cabello negro en punta hacia arriba (forma de flama), ceño fruncido permanente, armadura Saiyan azul, estatura baja pero musculoso. Príncipe Saiyan, orgulloso.
+- Bulma: Cabello azul/turquesa, científica genio, ropa moderna.
+- Piccolo: Piel verde, antenas en la cabeza, orejas puntiagudas, capa blanca con turbante, expresión seria. Namekiano.
+- Gohan: Hijo de Goku, cabello negro, mezcla de rasgos de Goku y humano.
+- Krilin: Calvo, sin nariz visible, 6 puntos en la frente (marcas de monje), baja estatura.
+
+TRANSFORMACIONES:
+- Super Saiyan: Cabello dorado erizado, aura dorada, ojos verdes/azules.
+- Super Saiyan Blue: Cabello y aura azul brillante.
+
+ESTILO VISUAL: Líneas gruesas, músculos definidos, efectos de ki/energía brillantes.""",
+
+    "one_piece": """UNIVERSO: One Piece (Eiichiro Oda)
+CONTEXTO: Era de los piratas, búsqueda del tesoro One Piece, frutas del diablo que dan poderes.
+
+PERSONAJES PRINCIPALES Y SUS CARACTERÍSTICAS VISUALES:
+- Monkey D. Luffy: Sombrero de paja (marca distintiva), cabello negro desordenado, cicatriz bajo ojo izquierdo, chaleco rojo abierto, pantalones cortos azules. Cuerpo de goma por Fruta Gomu Gomu.
+- Roronoa Zoro: Cabello verde corto, 3 espadas (una en boca al pelear), cicatriz en ojo izquierdo (cerrado), haramaki verde.
+- Nami: Cabello naranja largo, tatuaje de mandarina/molino en hombro, navegante.
+- Sanji: Cabello rubio cubriendo ojo izquierdo, cejas rizadas, traje negro, cigarrillo, cocinero.
+- Chopper: Reno pequeño con nariz azul, sombrero rosa con X, puede transformarse.
+- Robin: Cabello negro largo, expresión serena, puede crear brazos/cuerpos múltiples.
+
+ELEMENTOS VISUALES:
+- Jolly Roger: Bandera pirata con calavera y huesos.
+- Grand Line: Mar peligroso con islas extrañas.
+- Barcos piratas: Thousand Sunny (cabeza de león/sol).
+
+ESTILO VISUAL: Proporciones exageradas, expresiones muy dramáticas, efectos de poderes coloridos.""",
+
+    "pokemon": """UNIVERSO: Pokémon (Nintendo/Game Freak)
+CONTEXTO: Mundo donde humanos conviven con criaturas llamadas Pokémon, entrenadores los capturan y entrenan.
+
+PERSONAJES Y POKÉMON PRINCIPALES:
+- Ash/Satoshi: Gorra roja/blanca, cabello negro puntiagudo, marcas en mejillas, chaqueta azul, guantes sin dedos. Eterno niño de 10 años.
+- Pikachu: Ratón amarillo eléctrico, mejillas rojas (bolsas eléctricas), orejas puntiagudas con puntas negras, cola en forma de rayo.
+- Misty/Kasumi: Cabello naranja en cola lateral, ropa deportiva.
+- Brock/Takeshi: Ojos siempre cerrados (rasgados), piel morena, pelo puntiagudo marrón.
+
+ELEMENTOS VISUALES:
+- Pokébolas: Esferas rojo/blanco para capturar Pokémon.
+- Centros Pokémon: Edificios con techo rojo, logo de Pokébola.
+- Gimnasios: Edificios especializados por tipo de Pokémon.
+
+ESTILO VISUAL: Colores brillantes y saturados, diseños simples y redondeados, expresiones amigables.""",
+
+    "minecraft": """UNIVERSO: Minecraft (Mojang)
+CONTEXTO: Mundo de bloques cúbicos, supervivencia, construcción, criaturas hostiles de noche.
+
+ELEMENTOS VISUALES:
+- Steve: Personaje humano pixelado, piel morena, camisa azul claro, pantalones azules.
+- Creeper: Criatura verde pixelada, cara triste (frown), explota.
+- Enderman: Alto, negro, ojos morados brillantes, teleportación.
+- Bloques: Todo es cúbico - tierra marrón, piedra gris, madera, hierba verde.
+
+ESTILO VISUAL: Todo en bloques/voxels, texturas pixeladas 16x16, sin curvas.""",
+
+    "fortnite": """UNIVERSO: Fortnite (Epic Games)
+CONTEXTO: Battle Royale, 100 jugadores, construcción rápida, skins coloridos.
+
+ESTILO VISUAL: Cel-shaded 3D, colores vibrantes saturados, personajes estilizados con proporciones cartoon, efectos brillantes."""
+}
 
 # ============================================================================
 # SISTEMA SORA 2 - PALETAS Y CONFIGURACION OBLIGATORIA
@@ -410,11 +502,21 @@ CHARACTERS/OBJECTS IN THIS SCENE:
 
 Scene: [Brief description of location and atmosphere]
 
-[0-3s]: [Specific visual with mentioned characters/objects doing narration action]
-[3-7s]: [Next visual]
-[7-10s]: [Final visual]
+[0-2s]: 💥 EXPLOSIVE HOOK - Extreme visual impact, something BURSTS/CRASHES/EXPLODES into frame, particles/debris FLYING, dramatic lighting shift
+[2-4s]: 🔥 ESCALATE - Camera WHIPS to new angle, secondary elements ERUPT, motion blur, speed lines effect, intensity DOUBLES
+[4-6s]: ⚡ CLIMAX - Maximum chaos, multiple elements moving simultaneously, EXTREME close-up on key moment, time feels slowed
+[6-8s]: 💫 IMPACT - Consequence VISIBLE, shockwave/ripple effect, emotional reaction FILLS frame, dust/particles settling
+[8-10s]: 🎯 RESOLVE - Powerful final image, dramatic pose/composition, lighting SHIFTS for emphasis, setup next scene
 
-Camera: [one movement]. SFX: [sounds]
+Camera: AGGRESSIVE movement (CRASH zoom / WHIP pan / DOLLY explosion / CRANE sweep)
+SFX: [0-2s] IMPACT sound [2-4s] WHOOSH/movement [4-6s] CLIMAX sound [6-8s] ECHO/reverb [8-10s] TENSION sound
+
+VISUAL EFFECTS TO INCLUDE:
+- Particles (dust, debris, sparks, papers, coins, leaves)
+- Light rays, lens flares, dramatic shadows
+- Motion blur on fast movements
+- Fabric/hair WHIPPING in motion
+- Environmental reactions (objects RATTLING, liquids SPLASHING)
 
 NO TALKING, NO LIP SYNC, NO TEXT
 
@@ -422,7 +524,16 @@ CHARACTER CONSISTENCY RULES:
 - Use EXACT description from CHARACTER DNA (don't paraphrase)
 - Same clothing/appearance in every clip where character appears
 - Only actions/positions change, never appearance
-- If narration has quoted dialogue, show character's lips moving/expression NOT the text"""
+- If narration has quoted dialogue, show character's lips moving/expression NOT the text
+
+🚫 NO REAL NAMES - CRITICAL FOR SORA:
+- NEVER use names of real/historical people in prompts
+- Seward → "The Secretary of State" or "The American Statesman"
+- Lincoln → "The President" or "The Tall Bearded Leader"
+- Napoleon → "The French Emperor" or "The Military Commander"
+- Replace ALL proper names with role/description
+- In CHARACTERS section: "The Secretary: Middle-aged statesman, 50s..." NOT "Seward: ..."
+- This prevents SORA watermarks and content flags"""
 
 # ============================================================================
 # CLASE PRINCIPAL
@@ -946,6 +1057,7 @@ class PromptsVideoGenerator:
 
         # Variables de análisis
         self.character_dna = tk.StringVar(value="")
+        self.universo = tk.StringVar(value="")  # Universo/franquicia de los personajes
         self.ip_detectada = None
         self.analisis_resultado = ""
 
@@ -1170,7 +1282,8 @@ class PromptsVideoGenerator:
         for ip_key, ip_data in IP_DETECTION.items():
             keywords = ip_data.get("keywords", [])
             score = sum(1 for kw in keywords if kw.lower() in texto_lower)
-            if score >= 3 and score > mejor_score:
+            # Reducido a 1 keyword para detectar mejor (antes era 3)
+            if score >= 1 and score > mejor_score:
                 mejor_score = score
                 mejor_match = {
                     "key": ip_key,
@@ -1977,10 +2090,39 @@ Visual quality: high detail animation, cinematic lighting, detailed backgrounds,
 
         def analizar_thread():
             try:
-                # Construir contexto de IP si se detectó
+                # DETECTAR IP AUTOMÁTICAMENTE si no está detectada
+                if not self.ip_detectada:
+                    ip_auto = self._detectar_ip(texto)
+                    if ip_auto:
+                        self.ip_detectada = ip_auto
+                        print(f"[DEBUG] IP detectada automáticamente: {ip_auto.get('nombre', '')}")
+                
+                # Construir contexto de IP si se detectó - AHORA CON INFO DETALLADA
                 ip_context = ""
                 if self.ip_detectada:
-                    ip_context = f"\nIMPORTANTE: Este guion está basado en {self.ip_detectada['nombre']}.\n"
+                    ip_key = self.ip_detectada.get('key', '').lower()
+                    ip_nombre = self.ip_detectada.get('nombre', '')
+                    
+                    # Obtener contexto detallado del universo si existe
+                    universe_info = IP_UNIVERSE_CONTEXT.get(ip_key, "")
+                    
+                    if universe_info:
+                        ip_context = f"""
+═══════════════════════════════════════════════════════════════════════════════
+CONTEXTO DEL UNIVERSO DETECTADO: {ip_nombre}
+═══════════════════════════════════════════════════════════════════════════════
+
+{universe_info}
+
+INSTRUCCIONES ESPECIALES:
+- USA la información anterior para identificar correctamente a los personajes
+- Si el guion menciona "Naruto", es Naruto Uzumaki con todas sus características visuales
+- Incluye los rasgos distintivos del universo en cada CHARACTER DNA
+- Los personajes deben verse como en el anime/manga original
+═══════════════════════════════════════════════════════════════════════════════
+"""
+                    else:
+                        ip_context = f"\nIMPORTANTE: Este guion está basado en {ip_nombre}. Usa el estilo visual característico de esta franquicia.\n"
 
                 prompt = f"""Analiza este guion y extrae TODOS los elementos visuales importantes para crear CHARACTER DNA DETALLADO.
 
@@ -2102,11 +2244,9 @@ Responde con CHARACTER DNA DETALLADO y VISUAL, sin campos vacíos ni [N/A]."""
                     nombre = match.group(1)
                     descripcion = match.group(2)
                     
-                    # Clasificar como LOCATION si es claramente un lugar
-                    if any(x in nombre.lower() for x in ['desvan', 'habitacion', 'campanario', 'casa', 'attico', '_antiguo', '_noche']):
-                        tipo = "LOCATION"
-                    else:
-                        tipo = "CHARACTER_DNA"
+                    # TODO: Clasificar como LOCATION si es claramente un lugar
+                    # Por ahora todo es CHARACTER_DNA para compatibilidad
+                    tipo = "CHARACTER_DNA"
                     
                     resultado.append(f"{tipo}: {nombre}, {descripcion}")
                     print(f"[DEBUG] Extraído: {tipo}: {nombre}")
@@ -2196,10 +2336,16 @@ Responde con CHARACTER DNA DETALLADO y VISUAL, sin campos vacíos ni [N/A]."""
         ip = self.ip_detectada
         categoria = ip.get("categoria", "anime")
         estilo = ip.get("estilo", "shonen")
+        nombre_ip = ip.get("nombre", "")
 
         # Actualizar categoría y estilo si existen
         if hasattr(self, 'categoria_estilo'):
             self.categoria_estilo.set(categoria)
+        
+        # Configurar el universo automáticamente
+        if hasattr(self, 'universo') and nombre_ip:
+            self.universo.set(nombre_ip)
+            print(f"[DEBUG] Universo configurado automáticamente: {nombre_ip}")
 
     def _llamar_api_ia(self, system_prompt: str, user_prompt: str) -> Optional[str]:
         """Llama a la API de IA (Claude o DeepSeek)."""
@@ -2370,6 +2516,53 @@ Responde con CHARACTER DNA DETALLADO y VISUAL, sin campos vacíos ni [N/A]."""
 
         # Se llenan dinámicamente en _actualizar_opciones_clips
 
+        # === ENTRADA MANUAL DE CLIPS (v2.0) ===
+        manual_frame = ctk.CTkFrame(self.paso4_frame, fg_color="transparent")
+        manual_frame.pack(pady=(10, 5))
+        
+        ctk.CTkLabel(
+            manual_frame,
+            text="O escribe el número exacto:",
+            font=FONTS["small"],
+            text_color=COLORS["text_secondary"]
+        ).pack(side="left", padx=(0, 10))
+        
+        self.clips_manual_entry = ctk.CTkEntry(
+            manual_frame,
+            width=60,
+            height=35,
+            font=FONTS["body"],
+            fg_color=COLORS["bg_card"],
+            border_color=COLORS["border"],
+            text_color=COLORS["text"],
+            placeholder_text="15"
+        )
+        self.clips_manual_entry.pack(side="left", padx=5)
+        
+        def aplicar_clips_manual():
+            try:
+                valor = int(self.clips_manual_entry.get())
+                if 2 <= valor <= 100:
+                    self.num_clips.set(valor)
+                    self._actualizar_cards_clips(self.clips_options_frame, valor)
+                    self.clips_manual_entry.configure(border_color=COLORS["cyan"])
+                else:
+                    self.clips_manual_entry.configure(border_color=COLORS["red"])
+            except ValueError:
+                self.clips_manual_entry.configure(border_color=COLORS["red"])
+        
+        ctk.CTkButton(
+            manual_frame,
+            text="Aplicar",
+            font=FONTS["small"],
+            fg_color=COLORS["cyan"],
+            hover_color=COLORS["primary"],
+            corner_radius=8,
+            height=35,
+            width=70,
+            command=aplicar_clips_manual
+        ).pack(side="left", padx=5)
+
         # Explicación
         info_frame = ctk.CTkFrame(self.paso4_frame, fg_color=COLORS["bg_card"], corner_radius=10)
         info_frame.pack(fill="x", padx=20, pady=20)
@@ -2386,9 +2579,11 @@ Responde con CHARACTER DNA DETALLADO y VISUAL, sin campos vacíos ni [N/A]."""
 
         self.lbl_info_clips = ctk.CTkLabel(
             info_inner,
-            text="VEO 3.1: clips de ~5s | SORA 2: clips de ~10s\n" +
-                 "Base: 1 clip por frase del guión\n" +
-                 "Opciones: frases, frases+2, frases+4, frases+6",
+            text="VEO 3.1: clips de ~4s | SORA 2: clips de ~10s\n" +
+                 "• 3 frases/clip = Compacto (combina varias frases)\n" +
+                 "• 2 frases/clip = Balanceado ⭐\n" +
+                 "• 1 frase/clip = Detallado (1 acción por clip)\n" +
+                 "• Granular = Subdivide frases (máximo detalle)",
             font=FONTS["small"],
             text_color=COLORS["text_secondary"],
             justify="left"
@@ -2442,6 +2637,9 @@ Responde con CHARACTER DNA DETALLADO y VISUAL, sin campos vacíos ni [N/A]."""
         frases = [f.strip() for f in frases if f.strip() and len(f.strip()) > 10]  # Filtrar frases muy cortas
         num_frases = len(frases)
         
+        # Resetear etiquetas de opciones
+        self._clip_option_labels = None
+        
         # Ajustar segun provider (v3.0 - lógica diferenciada)
         if provider == "sora2":
             duracion_clip_base = 10
@@ -2461,17 +2659,38 @@ Responde con CHARACTER DNA DETALLADO y VISUAL, sin campos vacíos ni [N/A]."""
             )
         else:
             duracion_clip_base = 4
-            # VEO: clips cortos atómicos (4s) → MÁS clips necesarios
-            # Regla: ~1 clip por frase (acciones atómicas)
-            clips_recomendados = max(4, num_frases)
+            # VEO 3.1 v3.0 - Opciones por "FRASES POR ESCENA" (más intuitivo)
+            # 
+            # Opciones:
+            #   - 3 frases/escena = compacto (menos clips)
+            #   - 2 frases/escena = balanceado
+            #   - 1 frase/escena = detallado (1 clip por frase)
+            #   - 0.5 frases/escena = granular (subdivide frases)
             
-            # Opciones VEO: frases, frases+2, frases+4, frases+6
+            # Calcular clips para cada opción
+            clips_3_frases = max(4, (num_frases + 2) // 3)  # 33 frases → 11 clips
+            clips_2_frases = max(4, (num_frases + 1) // 2)  # 33 frases → 17 clips
+            clips_1_frase = max(4, num_frases)              # 33 frases → 33 clips
+            clips_granular = max(4, int(num_frases * 1.5))  # 33 frases → 50 clips
+            
+            # El recomendado es 2 frases por escena (balanceado)
+            clips_recomendados = clips_2_frases
+            
             clip_options = [
-                max(4, clips_recomendados),
-                max(4, clips_recomendados + 2),
-                max(4, clips_recomendados + 4),
-                max(4, clips_recomendados + 6)
+                clips_3_frases,   # Compacto
+                clips_2_frases,   # Balanceado (recomendado)
+                clips_1_frase,    # Detallado
+                clips_granular    # Granular
             ]
+            
+            # Guardar etiquetas para las cards
+            self._clip_option_labels = [
+                "3 frases/clip",
+                "2 frases/clip", 
+                "1 frase/clip",
+                "Granular"
+            ]
+            
             self.lbl_duracion_p4.configure(
                 text=f"Audio: ~{duracion}s | Guion: {num_frases} frases | VEO 3.1 (4s/clip)"
             )
@@ -2480,11 +2699,20 @@ Responde con CHARACTER DNA DETALLADO y VISUAL, sin campos vacíos ni [N/A]."""
 
         # Calcular opciones de clips
         opciones = []
-        for n_clips in clip_options:
+        
+        # Usar etiquetas específicas si están disponibles (VEO v3.0)
+        labels = getattr(self, '_clip_option_labels', None)
+        
+        for i, n_clips in enumerate(clip_options):
             duracion_total = n_clips * duracion_clip_base
             cobertura = min(100, (duracion_total / duracion) * 100) if duracion > 0 else 100
 
-            if n_clips == clips_recomendados:
+            # Usar etiqueta específica si existe, sino generar automática
+            if labels and i < len(labels):
+                nivel = labels[i]
+                if n_clips == clips_recomendados:
+                    nivel += " ⭐"
+            elif n_clips == clips_recomendados:
                 nivel = "RECOMENDADO"
             elif cobertura >= 100:
                 nivel = "Cobertura completa"
@@ -3134,6 +3362,13 @@ Responde con CHARACTER DNA DETALLADO y VISUAL, sin campos vacíos ni [N/A]."""
                 try:
                     from modules.prompts_veo import generar_prompt_veo_single
                     
+                    # Obtener universo (prioridad: variable > ip_detectada)
+                    universo_val = ""
+                    if hasattr(self, 'universo') and self.universo.get():
+                        universo_val = self.universo.get()
+                    elif hasattr(self, 'ip_detectada') and self.ip_detectada:
+                        universo_val = self.ip_detectada.get('nombre', '')
+                    
                     # Preparar datos para VEO
                     resultado = generar_prompt_veo_single(
                         texto_es=texto_es,
@@ -3143,9 +3378,10 @@ Responde con CHARACTER DNA DETALLADO y VISUAL, sin campos vacíos ni [N/A]."""
                         total_escenas=total_escenas,
                         guion_completo=guion_completo,
                         character_dna=character_dna,
-                        ip_detectada=self.ip_detectada if hasattr(self, 'ip_detectada') else None
+                        ip_detectada=self.ip_detectada if hasattr(self, 'ip_detectada') else None,
+                        universo=universo_val
                     )
-                    print(f"[DEBUG] Prompt VEO generado: {len(resultado)} caracteres")
+                    print(f"[DEBUG] Prompt VEO generado: {len(resultado)} caracteres{' - Universo: ' + universo_val if universo_val else ''}")
                     return resultado
                         
                 except ImportError as ie:
