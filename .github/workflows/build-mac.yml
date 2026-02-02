@@ -3,82 +3,141 @@ name: Build Mac App
 on:
   push:
     branches: [ main ]
+    tags:
+      - 'v*'
   workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Create a release'
+        required: false
+        default: 'true'
 
 jobs:
   build-mac:
-    runs-on: macos-latest
-    
+    runs-on: macos-13
+
     steps:
     - uses: actions/checkout@v4
-    
+
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
         python-version: '3.12'
-    
+
     - name: Install system dependencies
       run: |
         brew install portaudio ffmpeg
-    
+
     - name: Install Python dependencies
       run: |
-        python -m pip install --upgrade pip
+        python -m pip install --upgrade pip setuptools wheel
         pip install pyinstaller
-        
+
         # UI
         pip install customtkinter pillow
-        
+
         # Network/API
-        pip install requests anthropic openai httpx aiohttp
-        
+        pip install requests anthropic httpx
+
         # Audio
-        pip install edge-tts pydub soundfile librosa
+        pip install edge-tts pydub soundfile
         pip install numpy scipy
-        
-        # Browser automation
-        pip install selenium undetected-chromedriver webdriver-manager
-        
+
+        # Browser automation (opcional)
+        pip install selenium webdriver-manager || true
+
         # Utils
-        pip install psutil pyperclip beautifulsoup4 lxml
-        
-        # ML/AI (versiones ligeras para Mac)
-        pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
-        pip install scikit-learn
-        
-        # Video/Image
-        pip install opencv-python-headless imageio
-    
+        pip install psutil pyperclip
+
+        # PyTorch para Mac (MPS support)
+        pip install torch torchvision torchaudio
+
+    - name: Verify syntax
+      run: |
+        python -m py_compile run_modern.py
+        python -m py_compile launcher_modern.py
+        python -m py_compile license.py
+        echo "Syntax OK"
+
     - name: Build with PyInstaller
       run: |
-        pyinstaller --onedir --windowed \
-          --name "STUDIA" \
+        python -m PyInstaller \
+          --noconfirm \
+          --onedir \
+          --windowed \
+          --name "STUDIA_ULTIMATE" \
           --add-data "modules:modules" \
           --add-data "shared:shared" \
-          --hidden-import customtkinter \
-          --hidden-import PIL \
-          --hidden-import PIL.Image \
-          --hidden-import edge_tts \
-          --hidden-import anthropic \
-          --hidden-import openai \
-          --hidden-import selenium \
-          --hidden-import sklearn \
-          --hidden-import sklearn.ensemble \
-          --hidden-import cv2 \
+          --hidden-import=customtkinter \
+          --hidden-import=PIL \
+          --hidden-import=PIL._tkinter_finder \
+          --hidden-import=PIL.Image \
+          --hidden-import=PIL.ImageTk \
+          --hidden-import=requests \
+          --hidden-import=anthropic \
+          --hidden-import=edge_tts \
+          --hidden-import=pyperclip \
+          --hidden-import=tkinter \
+          --hidden-import=tkinter.ttk \
+          --hidden-import=tkinter.filedialog \
+          --hidden-import=tkinter.messagebox \
+          --hidden-import=json \
+          --hidden-import=hashlib \
+          --hidden-import=uuid \
+          --hidden-import=threading \
+          --hidden-import=subprocess \
+          --hidden-import=webbrowser \
+          --hidden-import=pathlib \
+          --collect-all PIL \
           --collect-all customtkinter \
-          --collect-data sv_ttk \
-          --noconfirm \
+          --osx-bundle-identifier "com.studia.ultimate" \
           run_modern.py
-    
-    - name: Create DMG
+
+    - name: Create ZIP
       run: |
-        mkdir -p dist/dmg
-        cp -r "dist/STUDIA.app" dist/dmg/ 2>/dev/null || cp -r "dist/STUDIA" dist/dmg/STUDIA.app
-        hdiutil create -volname "STUDIA" -srcfolder dist/dmg -ov -format UDZO dist/STUDIA-Mac.dmg
-    
-    - name: Upload Mac App
+        cd dist
+        # Verificar qué se generó
+        ls -la
+
+        # Crear ZIP de la app
+        if [ -d "STUDIA_ULTIMATE.app" ]; then
+          zip -r STUDIA_Mac.zip STUDIA_ULTIMATE.app
+        elif [ -d "STUDIA_ULTIMATE" ]; then
+          zip -r STUDIA_Mac.zip STUDIA_ULTIMATE
+        fi
+
+        ls -lh STUDIA_Mac.zip
+
+    - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
-        name: STUDIA-Mac
-        path: dist/STUDIA-Mac.dmg
-        retention-days: 30
+        name: STUDIA-Mac-App
+        path: dist/STUDIA_Mac.zip
+        retention-days: 90
+
+    - name: Create Release
+      if: github.event.inputs.create_release == 'true' || startsWith(github.ref, 'refs/tags/')
+      uses: softprops/action-gh-release@v1
+      with:
+        tag_name: ${{ github.ref_name || 'latest' }}
+        name: STUDIA Mac - ${{ github.ref_name || 'Latest Build' }}
+        body: |
+          ## STUDIA ULTIMATE para Mac
+
+          **Fecha:** ${{ github.event.head_commit.timestamp }}
+
+          ### Instalación
+          1. Descarga `STUDIA_Mac.zip`
+          2. Descomprime
+          3. Ejecuta `STUDIA_ULTIMATE.app` (o la carpeta STUDIA_ULTIMATE)
+          4. En Mac: click derecho → Abrir (primera vez)
+
+          ### Requisitos
+          - macOS 11+ (Big Sur o superior)
+          - Para Apple Silicon (M1/M2/M3): funciona nativo
+          - Para Intel Mac: funciona con Rosetta
+        files: dist/STUDIA_Mac.zip
+        draft: false
+        prerelease: false
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
